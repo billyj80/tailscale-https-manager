@@ -42,8 +42,7 @@ The supplied `docker-compose.yml` looks like this. Change the values marked `CHA
 services:
   tailscale-https-manager:
     container_name: tailscale-https-manager
-    image: tailscale-https-manager:latest
-    build: .
+    image: ghcr.io/billyj80/tailscale-https-manager:latest
     restart: unless-stopped
     ports:
       - "7778:8080"
@@ -65,9 +64,11 @@ x-casaos:
   id: tailscale.httpsmanager
   index: /
   main: tailscale-https-manager
+  port_map: "7778"
+  scheme: http
   title:
-    custom: tailscale-https-manager
-name: tailscale-https-manager
+    custom: Tailscale Manager
+name: Tailscale Manager
 ```
 
 | Setting | Purpose |
