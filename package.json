@@ -1,6 +1,6 @@
 {
   "name": "tailscale-https-manager",
-  "version": "1.6.4",
+  "version": "2.0",
   "private": true,
   "description": "Authenticated web UI for managing Tailscale Serve HTTPS routes",
   "main": "server.js",
@@ -10,6 +10,7 @@
   "dependencies": {
     "dockerode": "^4.0.7",
     "express": "^4.21.2",
-    "express-session": "^1.18.1"
+    "express-session": "^1.18.1",
+    "qrcode": "^1.5.4"
   }
 }

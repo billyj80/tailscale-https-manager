@@ -4,6 +4,7 @@ const Docker = require("dockerode");
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const QRCode = require("qrcode");
 
 const app = express();
 const docker = new Docker({ socketPath: "/var/run/docker.sock" });
@@ -14,8 +15,15 @@ const SESSION_SECRET = process.env.SESSION_SECRET || "";
 const TS_CONTAINER = process.env.TAILSCALE_CONTAINER || "tailscale";
 const CONFIG_DIR = process.env.CONFIG_DIR || "/data";
 const CONFIG_FILE = path.join(CONFIG_DIR, "routes.json");
-const PORT_MIN = Number(process.env.PORT_MIN || 1);
-const PORT_MAX = Number(process.env.PORT_MAX || 65535);
+const PORT_MIN = Number(process.env.PORT_MIN || 8443);
+const PORT_MAX = Number(process.env.PORT_MAX || 8999);
+// Tailscale Funnel only supports these public HTTPS ports.
+const FUNNEL_PORTS = [443, 8443, 10000];
+const funnelPortsInRange = () => FUNNEL_PORTS.filter(p => p >= PORT_MIN && p <= PORT_MAX);
+// Funnel can be switched off for the whole manager from Settings (saved in settings.json).
+const funnelEnabled = () => readSettings().funnelDisabled !== true;
+const funnelPorts = () => funnelEnabled() ? funnelPortsInRange() : [];
+const FUNNEL_OFF_MSG = "Funnel is turned off. Enable it in Settings → Funnel first.";
 
 if (!PASSWORD || PASSWORD.includes("CHANGE-THIS")) {
   console.error("Set MANAGER_PASSWORD to a strong password before starting.");
@@ -30,24 +38,134 @@ if (!Number.isInteger(PORT_MIN) || !Number.isInteger(PORT_MAX) || PORT_MIN < 1 |
 }
 
 fs.mkdirSync(CONFIG_DIR, { recursive: true });
+
+// ---- Tailscale container selection -------------------------------------
+// TAILSCALE_CONTAINER is the default. A container chosen in the web UI is
+// saved in settings.json and overrides it until reset.
+const SETTINGS_FILE = path.join(CONFIG_DIR, "settings.json");
+const CONTAINER_NAME_RE = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$/;
+function readSettings() {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(SETTINGS_FILE, "utf8"));
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+function writeSettings(settings) {
+  const tmp = SETTINGS_FILE + ".tmp";
+  fs.writeFileSync(tmp, JSON.stringify(settings, null, 2), { mode: 0o600 });
+  fs.renameSync(tmp, SETTINGS_FILE);
+}
+let activeContainer = (() => {
+  const saved = readSettings().tailscaleContainer;
+  return typeof saved === "string" && CONTAINER_NAME_RE.test(saved) ? saved : TS_CONTAINER;
+})();
+
+// Saved routes belong to one Tailscale container, so each container gets its
+// own file. The default container keeps using routes.json (upgrade-safe).
+function configFile() {
+  return activeContainer === TS_CONTAINER ? CONFIG_FILE : path.join(CONFIG_DIR, `routes.${activeContainer}.json`);
+}
 function readConfig() {
   try {
-    const parsed = JSON.parse(fs.readFileSync(CONFIG_FILE, "utf8"));
+    const parsed = JSON.parse(fs.readFileSync(configFile(), "utf8"));
     return Array.isArray(parsed.routes) ? parsed : { routes: [] };
   } catch {
+    if (activeContainer !== TS_CONTAINER) return { routes: [] };
     return { routes: [{ name: "Vaultwarden", httpsPort: 8443, targetPort: 10380, enabled: true, managed: false }] };
   }
 }
 function writeConfig(config) {
-  const tmp = CONFIG_FILE + ".tmp";
+  const file = configFile();
+  const tmp = file + ".tmp";
   fs.writeFileSync(tmp, JSON.stringify(config, null, 2), { mode: 0o600 });
-  fs.renameSync(tmp, CONFIG_FILE);
+  fs.renameSync(tmp, file);
 }
 function safeEqual(a, b) {
   const aa = Buffer.from(String(a));
   const bb = Buffer.from(String(b));
   return aa.length === bb.length && crypto.timingSafeEqual(aa, bb);
 }
+
+// ---- Two-factor authentication (TOTP, RFC 6238) -------------------------
+const B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+function base32Encode(buf) {
+  let bits = 0, value = 0, out = "";
+  for (const byte of buf) {
+    value = (value << 8) | byte; bits += 8;
+    while (bits >= 5) { out += B32[(value >>> (bits - 5)) & 31]; bits -= 5; }
+  }
+  if (bits > 0) out += B32[(value << (5 - bits)) & 31];
+  return out;
+}
+function base32Decode(str) {
+  let bits = 0, value = 0; const out = [];
+  for (const ch of String(str).toUpperCase().replace(/[^A-Z2-7]/g, "")) {
+    value = (value << 5) | B32.indexOf(ch); bits += 5;
+    if (bits >= 8) { out.push((value >>> (bits - 8)) & 255); bits -= 8; }
+  }
+  return Buffer.from(out);
+}
+function hotp(key, counter) {
+  const msg = Buffer.alloc(8);
+  msg.writeBigUInt64BE(BigInt(counter));
+  const h = crypto.createHmac("sha1", key).update(msg).digest();
+  const o = h[h.length - 1] & 15;
+  const n = ((h[o] & 0x7f) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3];
+  return String(n % 1000000).padStart(6, "0");
+}
+// Returns the matching time step, or null. Steps at or before lastStep are refused so a code can't be reused.
+function verifyTotp(secret, code, lastStep = 0) {
+  const clean = String(code || "").replace(/\s/g, "");
+  if (!/^\d{6}$/.test(clean)) return null;
+  const key = base32Decode(secret);
+  const now = Math.floor(Date.now() / 30000);
+  for (let d = -1; d <= 1; d++) {
+    const step = now + d;
+    if (step > lastStep && safeEqual(hotp(key, step), clean)) return step;
+  }
+  return null;
+}
+const normRecovery = c => String(c || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const hashRecovery = c => crypto.createHash("sha256").update(normRecovery(c)).digest("hex");
+function newRecoveryCodes() {
+  return Array.from({ length: 8 }, () => { const h = crypto.randomBytes(5).toString("hex"); return `${h.slice(0, 5)}-${h.slice(5)}`; });
+}
+const twoFactorConfig = () => { const t = readSettings().twoFactor; return t && typeof t.secret === "string" && t.secret ? t : null; };
+// Accepts an authenticator code or an unused recovery code. Saves the used step / consumes the recovery code.
+function checkSecondFactor(code) {
+  const settings = readSettings();
+  const tf = settings.twoFactor;
+  if (!tf || !tf.secret) return { ok: false };
+  const step = verifyTotp(tf.secret, code, Number(tf.lastStep) || 0);
+  if (step !== null) { tf.lastStep = step; writeSettings(settings); return { ok: true }; }
+  // A genuine code that was already used (or is for an earlier period) gets a clearer message.
+  const reused = verifyTotp(tf.secret, code, 0) !== null;
+  const hash = hashRecovery(code);
+  if (normRecovery(code).length >= 8 && Array.isArray(tf.recovery)) {
+    const i = tf.recovery.findIndex(h => safeEqual(h, hash));
+    if (i !== -1) { tf.recovery.splice(i, 1); writeSettings(settings); return { ok: true, recovery: true, left: tf.recovery.length }; }
+  }
+  return { ok: false, reused };
+}
+const REUSED_MSG = "That code was already used. Wait for your app to show the next code, then try again.";
+
+// Simple in-memory brake on repeated failed sign-ins (per client address).
+const failMap = new Map();
+const FAIL_LIMIT = 8, FAIL_WINDOW = 15 * 60 * 1000;
+function isLocked(req) {
+  const e = failMap.get(req.ip);
+  if (!e) return false;
+  if (Date.now() - e.first > FAIL_WINDOW) { failMap.delete(req.ip); return false; }
+  return e.count >= FAIL_LIMIT;
+}
+function noteFail(req) {
+  const e = failMap.get(req.ip);
+  if (!e || Date.now() - e.first > FAIL_WINDOW) failMap.set(req.ip, { count: 1, first: Date.now() });
+  else e.count++;
+}
+const LOCKED_MSG = "Too many failed attempts. Please wait a few minutes and try again.";
 function requireLogin(req, res, next) {
   if (req.session && req.session.authenticated === true) return next();
   res.status(401).json({ error: "Please sign in again." });
@@ -69,21 +187,55 @@ app.use(session({
   }
 }));
 
-app.post("/api/login", (req, res, next) => {
-  const username = String(req.body.username || "");
-  const password = String(req.body.password || "");
-  if (!safeEqual(username, USER) || !safeEqual(password, PASSWORD)) {
-    return res.status(401).json({ error: "Incorrect username or password." });
-  }
+function startSession(req, res, next, extra = {}) {
   req.session.regenerate(err => {
     if (err) return next(err);
     req.session.authenticated = true;
     req.session.username = USER;
     req.session.save(saveErr => {
       if (saveErr) return next(saveErr);
-      res.json({ ok: true, username: USER });
+      res.json({ ok: true, username: USER, ...extra });
     });
   });
+}
+app.post("/api/login", (req, res, next) => {
+  if (isLocked(req)) return res.status(429).json({ error: LOCKED_MSG });
+  const username = String(req.body.username || "");
+  const password = String(req.body.password || "");
+  if (!safeEqual(username, USER) || !safeEqual(password, PASSWORD)) {
+    noteFail(req);
+    return res.status(401).json({ error: "Incorrect username or password." });
+  }
+  if (!twoFactorConfig()) { failMap.delete(req.ip); return startSession(req, res, next); }
+  // Password is right, but a second step is needed before the session counts as signed in.
+  req.session.regenerate(err => {
+    if (err) return next(err);
+    req.session.pending2fa = Date.now();
+    req.session.pendingFails = 0;
+    req.session.save(saveErr => {
+      if (saveErr) return next(saveErr);
+      res.json({ ok: true, twoFactorRequired: true });
+    });
+  });
+});
+app.post("/api/login/2fa", (req, res, next) => {
+  const started = req.session && req.session.pending2fa;
+  if (!started || Date.now() - started > 5 * 60 * 1000) {
+    return res.status(401).json({ error: "Your sign-in timed out. Enter your password again.", restart: true });
+  }
+  if (isLocked(req)) return res.status(429).json({ error: LOCKED_MSG });
+  const result = checkSecondFactor(req.body.code);
+  if (!result.ok && result.reused) return res.status(401).json({ error: REUSED_MSG });
+  if (!result.ok) {
+    noteFail(req);
+    req.session.pendingFails = (req.session.pendingFails || 0) + 1;
+    if (req.session.pendingFails >= 5) {
+      return req.session.destroy(() => res.status(401).json({ error: "Too many incorrect codes. Enter your password again.", restart: true }));
+    }
+    return res.status(401).json({ error: "That code is not correct. Check the code and try again." });
+  }
+  failMap.delete(req.ip);
+  startSession(req, res, next, result.recovery ? { recoveryCodesLeft: result.left } : {});
 });
 app.get("/api/session", (req, res) => {
   res.json({ authenticated: Boolean(req.session && req.session.authenticated), username: req.session?.username || null });
@@ -96,7 +248,7 @@ app.post("/api/logout", (req, res) => {
 });
 
 app.use("/api", (req, res, next) => {
-  if (req.path === "/login" || req.path === "/session" || req.path === "/logout" || req.path === "/health") return next();
+  if (req.path === "/login" || req.path === "/login/2fa" || req.path === "/session" || req.path === "/logout" || req.path === "/health") return next();
   requireLogin(req, res, next);
 });
 app.use(express.static(path.join(__dirname, "public"), {
@@ -111,40 +263,76 @@ function validatePort(value, label) {
   if (!Number.isInteger(n) || n < 1 || n > 65535) throw new Error(`${label} must be a valid TCP port`);
   return n;
 }
-async function execTailscale(args) {
-  const container = docker.getContainer(TS_CONTAINER);
+async function execTailscale(args, containerName = activeContainer) {
+  const container = docker.getContainer(containerName);
   const info = await container.inspect();
-  if (!info.State || !info.State.Running) throw new Error(`Tailscale container "${TS_CONTAINER}" is not running`);
+  if (!info.State || !info.State.Running) throw new Error(`Tailscale container "${containerName}" is not running`);
   const exec = await container.exec({ Cmd: ["tailscale", ...args], AttachStdout: true, AttachStderr: true, Tty: false });
   const stream = await exec.start({ hijack: true, stdin: false });
+  const timeoutMs = 30000;
   return await new Promise((resolve, reject) => {
     let output = "";
+    let settled = false;
+    const finish = (fn, value) => { if (settled) return; settled = true; clearTimeout(timer); fn(value); };
+    const timer = setTimeout(() => {
+      try { stream.destroy(); } catch {}
+      finish(reject, new Error(output.trim() || `tailscale ${args.join(" ")} timed out after ${timeoutMs / 1000}s`));
+    }, timeoutMs);
     docker.modem.demuxStream(stream,
       { write: chunk => output += chunk.toString() },
       { write: chunk => output += chunk.toString() });
     stream.on("end", async () => {
       try {
         const result = await exec.inspect();
-        if (result.ExitCode !== 0) reject(new Error(output.trim() || `tailscale exited with code ${result.ExitCode}`));
-        else resolve(output.trim());
-      } catch (e) { reject(e); }
+        if (result.ExitCode !== 0) finish(reject, new Error(output.trim() || `tailscale exited with code ${result.ExitCode}`));
+        else finish(resolve, output.trim());
+      } catch (e) { finish(reject, e); }
     });
-    stream.on("error", reject);
+    stream.on("error", e => finish(reject, e));
   });
 }
 function parseServeStatus(output) {
   const entries = [];
-  const blocks = output.split(/(?=https:\/\/)/g);
-  for (const block of blocks) {
-    const head = block.match(/https:\/\/[^\s:]+:(\d+)/);
-    const target = block.match(/proxy\s+(https?:\/\/[^\s]+)/);
-    if (head) entries.push({ httpsPort: Number(head[1]), target: target ? target[1] : null });
+  const funnelPortsOn = new Set();
+  let current = null;
+  let inFunnelBlock = false;
+  for (const raw of String(output).split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (line.startsWith("#")) {
+      // "# Funnel on:" followed by "#     - https://host:8443" lines
+      if (/^#\s*Funnel on:/i.test(line)) { inFunnelBlock = true; continue; }
+      const listed = line.match(/^#\s*-\s*https:\/\/[^\s:/]+(?::(\d+))?/);
+      if (inFunnelBlock && listed) funnelPortsOn.add(Number(listed[1] || 443));
+      continue;
+    }
+    inFunnelBlock = false;
+    const head = line.match(/^https:\/\/[^\s:/]+(?::(\d+))?/);
+    if (head) {
+      current = { httpsPort: Number(head[1] || 443), target: null, funnel: /\(Funnel on\)/i.test(line) };
+      entries.push(current);
+      continue;
+    }
+    const proxy = line.match(/proxy\s+(https?:\/\/\S+)/);
+    if (proxy && current && !current.target) current.target = proxy[1];
   }
+  for (const e of entries) if (funnelPortsOn.has(e.httpsPort)) e.funnel = true;
   return entries;
 }
 async function getLive() {
   const output = await execTailscale(["serve", "status"]);
   return { output, listeners: parseServeStatus(output) };
+}
+// Turns a listener fully off, switching Funnel off first so nothing stays public.
+async function removeRoute(port) {
+  let live = await getLive();
+  let listener = live.listeners.find(x => x.httpsPort === port);
+  if (listener && listener.funnel) {
+    try { await execTailscale(["funnel", `--https=${port}`, "off"]); } catch {}
+    live = await getLive();
+    listener = live.listeners.find(x => x.httpsPort === port);
+  }
+  if (listener) await execTailscale(["serve", `--https=${port}`, "off"]);
 }
 async function getTailnetDnsName() {
   try {
@@ -156,7 +344,7 @@ async function getTailnetDnsName() {
   }
 }
 function safeRoute(r) {
-  return { name: String(r.name || ""), httpsPort: Number(r.httpsPort), targetPort: Number(r.targetPort), enabled: Boolean(r.enabled), managed: Boolean(r.managed) };
+  return { name: String(r.name || ""), httpsPort: Number(r.httpsPort), targetPort: Number(r.targetPort), enabled: Boolean(r.enabled), managed: Boolean(r.managed), funnel: Boolean(r.funnel) };
 }
 
 
@@ -192,21 +380,53 @@ app.get("/api/docker-apps", async (_req, res) => {
   }
 });
 
-app.get("/api/next-port", async (_req, res) => {
+app.get("/api/settings", async (_req, res) => {
   try {
-    const [live, config] = await Promise.all([getLive(), Promise.resolve(readConfig())]);
-    const used = new Set([
-      ...live.listeners.map(route => Number(route.httpsPort)),
-      ...config.routes.map(route => Number(route.httpsPort))
-    ]);
-    // Start at 8443 by default, then choose the first higher port not
-    // already present in Serve or this manager's config.
-    let nextPort = 8443;
-    while (nextPort <= PORT_MAX && (nextPort < PORT_MIN || used.has(nextPort))) nextPort++;
-    if (nextPort > PORT_MAX) throw new Error("No available HTTPS ports remain in the configured range");
-    res.json({ ok: true, port: nextPort });
-  } catch (e) { res.status(500).json({ error: e.message }); }
+    const list = await docker.listContainers({ all: true });
+    const containers = list
+      .map(c => ({ name: (c.Names || [c.Id.slice(0, 12)])[0].replace(/^\//, ""), image: c.Image, state: c.State }))
+      .filter(c => c.name !== "tailscale-https-manager")
+      .map(c => ({ ...c, likely: /tailscale/i.test(`${c.name} ${c.image}`) }))
+      .sort((a, b) => Number(b.likely) - Number(a.likely) || a.name.localeCompare(b.name));
+    const tf = twoFactorConfig();
+    res.json({ ok: true, current: activeContainer, default: TS_CONTAINER, containers, funnelEnabled: funnelEnabled(), twoFactor: { enabled: Boolean(tf), recoveryLeft: tf && Array.isArray(tf.recovery) ? tf.recovery.length : 0 } });
+  } catch (e) { res.status(500).json({ error: `Could not read Docker containers: ${e.message}` }); }
 });
+app.post("/api/settings", async (req, res) => {
+  try {
+    const requested = String(req.body.container || "").trim();
+    const name = requested || TS_CONTAINER; // empty = reset to the default
+    if (!CONTAINER_NAME_RE.test(name)) throw new Error("Invalid container name");
+    let info;
+    try { info = await docker.getContainer(name).inspect(); }
+    catch { throw new Error(`Container "${name}" was not found`); }
+    if (!info.State || !info.State.Running) throw new Error(`Container "${name}" is not running`);
+    let backendState = "";
+    try {
+      const status = JSON.parse(await execTailscale(["status", "--json"], name));
+      backendState = String(status.BackendState || "");
+    } catch (e) {
+      throw new Error(`"${name}" does not look like a working Tailscale container: ${e.message}`);
+    }
+    const warnings = [];
+    if (backendState && backendState !== "Running") warnings.push(`Tailscale in "${name}" reports state "${backendState}", so it may not be signed in yet.`);
+    if (info.HostConfig && info.HostConfig.NetworkMode !== "host") warnings.push(`"${name}" is not using host networking. Routes target 127.0.0.1, so they will not reach your other apps.`);
+    const settings = readSettings();
+    if (name !== TS_CONTAINER) settings.tailscaleContainer = name; else delete settings.tailscaleContainer;
+    writeSettings(settings);
+    activeContainer = name;
+    res.json({ ok: true, current: activeContainer, warning: warnings.join(" ") });
+  } catch (e) { res.status(400).json({ error: e.message }); }
+});
+
+// First free HTTPS port in the allowed range, starting at 8443 (or PORT_MIN if 8443 is outside the range).
+// A port counts as taken if Tailscale Serve is listening on it or a saved route (even a disabled one) uses it.
+function findFreePort(usedPorts) {
+  const start = 8443 >= PORT_MIN && 8443 <= PORT_MAX ? 8443 : PORT_MIN;
+  for (let p = start; p <= PORT_MAX; p++) if (!usedPorts.has(p)) return p;
+  for (let p = PORT_MIN; p < start; p++) if (!usedPorts.has(p)) return p;
+  return null;
+}
 
 app.get("/api/status", async (_req, res) => {
   try {
@@ -214,14 +434,15 @@ app.get("/api/status", async (_req, res) => {
     const routeUrl = port => dnsName ? `https://${dnsName}:${port}` : null;
     const routes = config.routes.map(safeRoute).map(r => {
       const listener = live.listeners.find(x => x.httpsPort === r.httpsPort);
-      return { ...r, live: Boolean(listener), liveTarget: listener?.target || null, url: routeUrl(r.httpsPort) };
+      return { ...r, live: Boolean(listener), funnel: Boolean(listener?.funnel), liveTarget: listener?.target || null, url: routeUrl(r.httpsPort) };
     });
     for (const listener of live.listeners) {
       if (!routes.some(r => r.httpsPort === listener.httpsPort)) {
-        routes.push({ name: "Unmanaged route", httpsPort: listener.httpsPort, targetPort: null, enabled: true, managed: false, live: true, liveTarget: listener.target, url: routeUrl(listener.httpsPort) });
+        routes.push({ name: "Unmanaged route", httpsPort: listener.httpsPort, targetPort: null, enabled: true, managed: false, funnel: Boolean(listener.funnel), live: true, liveTarget: listener.target, url: routeUrl(listener.httpsPort) });
       }
     }
-    res.json({ ok: true, routes: routes.sort((a,b) => a.httpsPort-b.httpsPort), status: live.output, portRange: { min: PORT_MIN, max: PORT_MAX } });
+    const usedPorts = new Set([...config.routes.map(r => Number(r.httpsPort)), ...live.listeners.map(l => l.httpsPort)]);
+    res.json({ ok: true, container: activeContainer, routes: routes.sort((a,b) => a.httpsPort-b.httpsPort), status: live.output, portRange: { min: PORT_MIN, max: PORT_MAX }, funnelPorts: funnelPorts(), funnelEnabled: funnelEnabled(), suggestedPort: findFreePort(usedPorts) });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
@@ -230,14 +451,17 @@ app.post("/api/routes", async (req, res) => {
     const name = String(req.body.name || "").trim().slice(0, 60);
     const httpsPort = validatePort(req.body.httpsPort, "HTTPS port");
     const targetPort = validatePort(req.body.targetPort, "Docker host port");
+    const funnel = req.body.funnel === true;
     if (!name) throw new Error("Application name is required");
     if (httpsPort < PORT_MIN || httpsPort > PORT_MAX) throw new Error(`HTTPS port must be between ${PORT_MIN} and ${PORT_MAX}`);
     const config = readConfig();
     if (config.routes.some(r => Number(r.httpsPort) === httpsPort)) throw new Error("That HTTPS port is already configured");
     const live = await getLive();
     if (live.listeners.some(r => r.httpsPort === httpsPort)) throw new Error("That HTTPS port is already in use by Tailscale Serve");
-    await execTailscale(["serve", "--bg", `--https=${httpsPort}`, `http://127.0.0.1:${targetPort}`]);
-    config.routes.push({ name, httpsPort, targetPort, enabled: true, managed: true });
+    if (funnel && !funnelEnabled()) throw new Error(FUNNEL_OFF_MSG);
+    if (funnel && !funnelPorts().includes(httpsPort)) throw new Error(`Tailscale Funnel only works on port ${funnelPorts().join(", ") || "443, 8443 or 10000"} within the allowed range`);
+    await execTailscale([funnel ? "funnel" : "serve", "--bg", `--https=${httpsPort}`, `http://127.0.0.1:${targetPort}`]);
+    config.routes.push({ name, httpsPort, targetPort, enabled: true, managed: true, funnel });
     writeConfig(config);
     res.json({ ok: true });
   } catch (e) { res.status(400).json({ error: e.message }); }
@@ -245,7 +469,7 @@ app.post("/api/routes", async (req, res) => {
 app.post("/api/routes/:port/disable", async (req, res) => {
   try {
     const port = validatePort(req.params.port, "HTTPS port");
-    await execTailscale(["serve", `--https=${port}`, "off"]);
+    await removeRoute(port);
     const config = readConfig();
     const route = config.routes.find(r => Number(r.httpsPort) === port);
     if (route) route.enabled = false;
@@ -259,21 +483,142 @@ app.post("/api/routes/:port/enable", async (req, res) => {
     const config = readConfig();
     const route = config.routes.find(r => Number(r.httpsPort) === port);
     if (!route) throw new Error("Route details are not saved; add it again to manage it here");
-    await execTailscale(["serve", "--bg", `--https=${port}`, `http://127.0.0.1:${validatePort(route.targetPort, "Docker host port")}`]);
+    const useFunnel = Boolean(route.funnel) && funnelPorts().includes(port);
+    await execTailscale([useFunnel ? "funnel" : "serve", "--bg", `--https=${port}`, `http://127.0.0.1:${validatePort(route.targetPort, "Docker host port")}`]);
     route.enabled = true;
     writeConfig(config);
+    res.json({ ok: true });
+  } catch (e) { res.status(400).json({ error: e.message }); }
+});
+app.post("/api/routes/:port/funnel", async (req, res) => {
+  try {
+    const port = validatePort(req.params.port, "HTTPS port");
+    const enable = req.body.enabled === true;
+    if (enable && !funnelEnabled()) throw new Error(FUNNEL_OFF_MSG);
+    if (enable && !funnelPorts().includes(port)) throw new Error(`Tailscale Funnel only works on port ${funnelPorts().join(", ") || "443, 8443 or 10000"} within the allowed range`);
+    const live = await getLive();
+    const listener = live.listeners.find(x => x.httpsPort === port);
+    if (!listener) throw new Error("That route is not active; enable it first");
+    const config = readConfig();
+    const route = config.routes.find(r => Number(r.httpsPort) === port);
+    const target = route && route.targetPort ? `http://127.0.0.1:${validatePort(route.targetPort, "Docker host port")}` : listener.target;
+    if (!target || !/^https?:\/\//.test(target)) throw new Error("Could not determine this route's target");
+    if (enable) {
+      await execTailscale(["funnel", "--bg", `--https=${port}`, target]);
+    } else {
+      await execTailscale(["funnel", `--https=${port}`, "off"]);
+      const after = await getLive();
+      // Some versions drop the handler too; restore it as tailnet-only.
+      if (!after.listeners.some(x => x.httpsPort === port)) await execTailscale(["serve", "--bg", `--https=${port}`, target]);
+    }
+    const check = (await getLive()).listeners.find(x => x.httpsPort === port);
+    if (enable && !(check && check.funnel)) throw new Error("Funnel did not turn on. Check that Funnel is enabled for this device in your Tailscale admin console.");
+    if (!enable && check && check.funnel) throw new Error("Funnel is still on for this route");
+    if (route) { route.funnel = enable; writeConfig(config); }
     res.json({ ok: true });
   } catch (e) { res.status(400).json({ error: e.message }); }
 });
 app.delete("/api/routes/:port", async (req, res) => {
   try {
     const port = validatePort(req.params.port, "HTTPS port");
-    await execTailscale(["serve", `--https=${port}`, "off"]);
+    await removeRoute(port);
     const config = readConfig();
     config.routes = config.routes.filter(r => Number(r.httpsPort) !== port);
     writeConfig(config);
     res.json({ ok: true });
   } catch (e) { res.status(400).json({ error: e.message }); }
 });
+
+// ---- Settings: Funnel ---------------------------------------------------
+app.get("/api/funnel/status", async (_req, res) => {
+  const out = { ok: true, enabled: funnelEnabled(), allowedPorts: funnelPortsInRange(), backendState: null, dnsName: "", httpsCerts: null, nodeFunnel: null, publicRoutes: [], funnelOutput: "" };
+  try {
+    const status = JSON.parse(await execTailscale(["status", "--json"]));
+    out.backendState = String(status.BackendState || "");
+    out.dnsName = String(status.Self?.DNSName || "").replace(/\.$/, "");
+    if (Array.isArray(status.CertDomains)) out.httpsCerts = status.CertDomains.length > 0;
+    const caps = [...Object.keys(status.Self?.CapMap || {}), ...(Array.isArray(status.Self?.Capabilities) ? status.Self.Capabilities : [])];
+    if (caps.length) out.nodeFunnel = caps.some(k => k === "funnel" || k.endsWith("/funnel") || k.startsWith("funnel-ports"));
+  } catch (e) { out.error = e.message; return res.json(out); }
+  try {
+    const live = await getLive();
+    out.publicRoutes = live.listeners.filter(l => l.funnel).map(l => ({ httpsPort: l.httpsPort, target: l.target, url: out.dnsName ? `https://${out.dnsName}${l.httpsPort === 443 ? "" : ":" + l.httpsPort}` : null }));
+  } catch (e) { out.error = e.message; }
+  try { out.funnelOutput = await execTailscale(["funnel", "status"]); } catch {}
+  res.json(out);
+});
+app.post("/api/funnel", async (req, res) => {
+  try {
+    const enable = req.body.enabled === true;
+    const settings = readSettings();
+    if (enable) delete settings.funnelDisabled; else settings.funnelDisabled = true;
+    writeSettings(settings);
+    const madePrivate = [], failed = [];
+    if (!enable) {
+      // Nothing should stay public while Funnel is switched off.
+      let live = null;
+      try { live = await getLive(); } catch (e) { failed.push(`Could not read Tailscale status: ${e.message}`); }
+      for (const l of (live ? live.listeners : []).filter(x => x.funnel)) {
+        try {
+          await execTailscale(["funnel", `--https=${l.httpsPort}`, "off"]);
+          const after = await getLive();
+          if (!after.listeners.some(x => x.httpsPort === l.httpsPort) && l.target && /^https?:\/\//.test(l.target)) {
+            await execTailscale(["serve", "--bg", `--https=${l.httpsPort}`, l.target]);
+          }
+          madePrivate.push(l.httpsPort);
+        } catch (e) { failed.push(`Port ${l.httpsPort}: ${e.message}`); }
+      }
+      const config = readConfig();
+      let changed = false;
+      for (const r of config.routes) if (r.funnel) { r.funnel = false; changed = true; }
+      if (changed) writeConfig(config);
+    }
+    res.json({ ok: true, enabled: enable, madePrivate, failed });
+  } catch (e) { res.status(400).json({ error: e.message }); }
+});
+
+// ---- Settings: two-factor authentication --------------------------------
+app.post("/api/2fa/setup", async (req, res) => {
+  try {
+    if (twoFactorConfig()) throw new Error("Two-factor authentication is already on. Turn it off first to set it up again.");
+    const secret = base32Encode(crypto.randomBytes(20));
+    req.session.pendingSecret = secret;
+    const issuer = "Tailscale HTTPS Manager";
+    const otpauth = `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(USER)}?secret=${secret}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=30`;
+    const qr = await QRCode.toDataURL(otpauth, { margin: 2, width: 220 });
+    res.json({ ok: true, secret, qr });
+  } catch (e) { res.status(400).json({ error: e.message }); }
+});
+app.post("/api/2fa/enable", (req, res) => {
+  try {
+    if (twoFactorConfig()) throw new Error("Two-factor authentication is already on.");
+    const secret = req.session.pendingSecret;
+    if (!secret) throw new Error("Start the setup again to get a new QR code.");
+    if (isLocked(req)) throw new Error(LOCKED_MSG);
+    const step = verifyTotp(secret, req.body.code, 0);
+    if (step === null) { noteFail(req); throw new Error("That code is not correct. Check the code in your app and try again."); }
+    const recoveryCodes = newRecoveryCodes();
+    const settings = readSettings();
+    settings.twoFactor = { secret, lastStep: step, recovery: recoveryCodes.map(hashRecovery), enabledAt: new Date().toISOString() };
+    writeSettings(settings);
+    delete req.session.pendingSecret;
+    res.json({ ok: true, recoveryCodes });
+  } catch (e) { res.status(400).json({ error: e.message }); }
+});
+app.post("/api/2fa/disable", (req, res) => {
+  try {
+    if (!twoFactorConfig()) throw new Error("Two-factor authentication is not on.");
+    if (isLocked(req)) throw new Error(LOCKED_MSG);
+    if (!safeEqual(String(req.body.password || ""), PASSWORD)) { noteFail(req); throw new Error("Incorrect password."); }
+    const second = checkSecondFactor(req.body.code);
+    if (!second.ok && second.reused) throw new Error(REUSED_MSG);
+    if (!second.ok) { noteFail(req); throw new Error("That code is not correct."); }
+    const settings = readSettings();
+    delete settings.twoFactor;
+    writeSettings(settings);
+    res.json({ ok: true });
+  } catch (e) { res.status(400).json({ error: e.message }); }
+});
+app.post("/api/2fa/cancel", (req, res) => { delete req.session.pendingSecret; res.json({ ok: true }); });
 app.get("/api/health", (_req, res) => res.json({ ok: true }));
 app.listen(PORT, "0.0.0.0", () => console.log(`Tailscale HTTPS Manager listening on ${PORT}`));

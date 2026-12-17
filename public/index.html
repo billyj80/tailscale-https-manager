@@ -26,13 +26,21 @@ h1{font-size:23px;letter-spacing:-.5px;margin:0}.sub{color:var(--muted);margin-t
 .grid{display:grid;grid-template-columns:1.55fr 1fr;gap:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:21px;min-width:0}
 .panel h2{font-size:16px;margin:0 0 17px}.routes{display:grid;gap:10px}.route{display:grid;grid-template-columns:minmax(0,1fr) 104px 88px auto;align-items:center;gap:14px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px 14px}
 .name{font-weight:650}.meta{color:var(--muted);font-size:12px;margin-top:3px}.port{font-variant-numeric:tabular-nums;font-weight:650;text-align:right}.port small{display:block;color:var(--muted);font-weight:400;font-size:11px}
-.route>div{align-self:center;min-width:0}.route .name,.route .meta{line-height:1.35}.route .port{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.35}.route .status{display:inline-flex;align-items:center;justify-content:center;align-self:center;min-height:22px;line-height:1.2}.status{font-size:11px;border-radius:20px;padding:4px 9px;background:#183c31;color:#66e0ad;white-space:nowrap}.status.off{background:#3b3030;color:#f39a9a}.status.unknown{background:#3b3526;color:#e8c77d}
-.actions{display:flex;align-items:center;justify-content:flex-end;gap:5.35px;min-height:29.1px}.actions .pill{display:inline-flex;align-items:center;justify-content:center;min-height:29.1px;line-height:1.2}.actions .btn{min-height:29.1px;padding:7.65px 11.475px;font-size:11.475px;border-radius:8.4px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}.actions.unmanaged-actions{min-height:29.1px;gap:5.35px}.actions.unmanaged-actions .btn{min-height:29.1px;padding:7.65px 11.475px;font-size:11.475px;border-radius:8.4px}.actions.unmanaged-actions .btn.unmanaged{min-height:29.1px;padding:7.65px 11.475px;font-size:11.475px;border-radius:8.4px}.btn.unmanaged,.btn.unmanaged:disabled{border-color:#87434d;border-radius:8.4px;padding:7.65px 11.475px;min-height:29.1px;font-size:11.475px;background:linear-gradient(180deg,#59323c,#402630);color:#ffc0c5;box-shadow:none;cursor:default;opacity:1;pointer-events:none}.btn.unmanaged:hover,.btn.unmanaged:active,.btn.unmanaged:focus{filter:none;transform:none;box-shadow:none;outline:none}.btn{appearance:none;-webkit-appearance:none;border:1px solid #48c8f5;border-radius:11px;padding:10px 15px;font:inherit;font-weight:750;letter-spacing:.01em;cursor:pointer;background:linear-gradient(180deg,#42c4f2,#27aee4);color:#071a28;box-shadow:0 5px 16px #22b8ed20,inset 0 1px #ffffff55;transition:filter .16s,transform .16s,box-shadow .16s}.btn:hover:not(:disabled){filter:brightness(1.08);box-shadow:0 7px 20px #22b8ed35,inset 0 1px #ffffff66}.btn:active:not(:disabled){transform:translateY(1px)}.btn:focus-visible{outline:2px solid #8be0ff;outline-offset:3px}.btn.secondary{border-color:#435b75;background:linear-gradient(180deg,#30445c,#22354a);color:#e8f1fb;box-shadow:inset 0 1px #ffffff0a}.btn.danger{border-color:#87434d;background:linear-gradient(180deg,#59323c,#402630);color:#ffc0c5;box-shadow:inset 0 1px #ffffff0a}.btn:disabled{opacity:.5;cursor:not-allowed}.logout-pill{display:none;align-items:center;justify-content:center;min-height:39px;padding:9px 17px;border:1px solid #43566d;border-radius:999px;background:linear-gradient(180deg,#26364a,#1b293a);color:#e1eaf5;font-size:13px;font-weight:700;letter-spacing:.01em;box-shadow:inset 0 1px #ffffff0a;transition:.18s}.logout-pill:hover{border-color:#6b829d;background:linear-gradient(180deg,#30445c,#22354a)}.logout-pill:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.route>div{align-self:center;min-width:0}.route .name,.route .meta{line-height:1.35}.route .port{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.35}.route .status{display:inline-flex;align-items:center;justify-content:center;align-self:center;min-height:22px;line-height:1.2}.status{font-size:11px;border-radius:20px;padding:4px 9px;background:#183c31;color:#66e0ad;white-space:nowrap}.status.off{background:#3b3030;color:#f39a9a}.status.unknown{background:#3b3526;color:#e8c77d}.status.public{background:#4a3410;color:#ffc778;margin-left:8px;vertical-align:middle}
+.actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:5.35px;min-height:29.1px}.actions .pill{display:inline-flex;align-items:center;justify-content:center;min-height:29.1px;line-height:1.2}.actions .btn{min-height:29.1px;padding:7.65px 11.475px;font-size:11.475px;border-radius:8.4px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}.actions.unmanaged-actions{min-height:29.1px;gap:5.35px}.actions.unmanaged-actions .btn{min-height:29.1px;padding:7.65px 11.475px;font-size:11.475px;border-radius:8.4px}.actions.unmanaged-actions .btn.unmanaged{min-height:29.1px;padding:7.65px 11.475px;font-size:11.475px;border-radius:8.4px}.btn.unmanaged,.btn.unmanaged:disabled{border-color:#87434d;border-radius:8.4px;padding:7.65px 11.475px;min-height:29.1px;font-size:11.475px;background:linear-gradient(180deg,#59323c,#402630);color:#ffc0c5;box-shadow:none;cursor:default;opacity:1;pointer-events:none}.btn.unmanaged:hover,.btn.unmanaged:active,.btn.unmanaged:focus{filter:none;transform:none;box-shadow:none;outline:none}.btn{appearance:none;-webkit-appearance:none;border:1px solid #48c8f5;border-radius:11px;padding:10px 15px;font:inherit;font-weight:750;letter-spacing:.01em;cursor:pointer;background:linear-gradient(180deg,#42c4f2,#27aee4);color:#071a28;box-shadow:0 5px 16px #22b8ed20,inset 0 1px #ffffff55;transition:filter .16s,transform .16s,box-shadow .16s}.btn:hover:not(:disabled){filter:brightness(1.08);box-shadow:0 7px 20px #22b8ed35,inset 0 1px #ffffff66}.btn:active:not(:disabled){transform:translateY(1px)}.btn:focus-visible{outline:2px solid #8be0ff;outline-offset:3px}.btn.secondary{border-color:#435b75;background:linear-gradient(180deg,#30445c,#22354a);color:#e8f1fb;box-shadow:inset 0 1px #ffffff0a}.btn.danger{border-color:#87434d;background:linear-gradient(180deg,#59323c,#402630);color:#ffc0c5;box-shadow:inset 0 1px #ffffff0a}.btn:disabled{opacity:.5;cursor:not-allowed}.logout-pill{display:none;align-items:center;justify-content:center;min-height:39px;padding:9px 17px;border:1px solid #43566d;border-radius:999px;background:linear-gradient(180deg,#26364a,#1b293a);color:#e1eaf5;font-size:13px;font-weight:700;letter-spacing:.01em;box-shadow:inset 0 1px #ffffff0a;transition:.18s}.logout-pill:hover{border-color:#6b829d;background:linear-gradient(180deg,#30445c,#22354a)}.logout-pill:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 form{display:grid;gap:12px}label{display:grid;gap:6px;color:var(--muted);font-size:12px}input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#111a27;color:var(--text);font:inherit;font-size:14px;outline:none}input:focus,select:focus{border-color:var(--blue)}\nselect{display:block;appearance:none!important;-webkit-appearance:none!important;width:100%;min-width:0;height:44px;min-height:44px;padding:0 44px 0 14px;border:1px solid #34445b;border-radius:11px;background-color:#111a27!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%239aa9bc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;color:var(--text)!important;font:inherit;font-size:14px;outline:none;cursor:pointer;transition:border-color .18s,box-shadow .18s,background-color .18s;color-scheme:dark}select:hover:not(:disabled){border-color:#526985;background-color:#152235!important}select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #35b8ed26}select:disabled{opacity:.55;cursor:not-allowed}select option{background-color:#192638!important;color:#edf3fb!important;padding:10px}select optgroup{background:#192638;color:#9fb4ca;font-weight:700}select:invalid{color:#9aa9bc}select::-ms-expand{display:none}
 .picker-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:44px;min-height:44px;padding:0 14px;border:1px solid #34445b;border-radius:11px;background:#111a27;color:var(--text);font:inherit;font-size:14px;text-align:left;cursor:pointer;transition:border-color .18s,box-shadow .18s}
 .picker-trigger:hover{border-color:#526985}.picker-trigger:focus-visible{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #35b8ed26}.picker-trigger .placeholder{color:#9aa9bc}.picker-trigger .chevron{width:10px;height:10px;border-right:2px solid #9aa9bc;border-bottom:2px solid #9aa9bc;transform:rotate(45deg);margin:-5px 3px 0 0;flex:0 0 10px}
-.picker-veil{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(5,10,18,.78);backdrop-filter:blur(7px)}.picker-veil.show{display:flex}.picker-box{width:min(520px,100%);max-height:min(78vh,680px);display:flex;flex-direction:column;overflow:hidden;background:#192638;border:1px solid #34465d;border-radius:16px;box-shadow:0 24px 80px #000a}.picker-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px;border-bottom:1px solid #34445b}.picker-head h3{margin:0;font-size:16px}.picker-close{width:34px;height:34px;border:1px solid #43566d;border-radius:9px;background:#111a27;color:#dce7f4;font-size:20px;cursor:pointer}.picker-list{overflow-y:auto;overscroll-behavior:contain;padding:9px;display:grid;gap:6px}.picker-option{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 13px;border:1px solid #34445b;border-radius:10px;background:#111a27;color:var(--text);font:inherit;text-align:left;cursor:pointer}.picker-option:hover:not(:disabled),.picker-option:focus-visible{border-color:#35b8ed;background:#183247;outline:none}.picker-option:disabled{opacity:.45;cursor:not-allowed}.picker-option small{display:block;color:var(--muted);font-size:11px;margin-top:2px}.picker-empty{padding:18px;color:var(--muted);text-align:center}
+.picker-veil{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(5,10,18,.78);backdrop-filter:blur(7px)}.picker-veil.show{display:flex}.picker-box{width:min(820px,100%);max-height:min(78vh,680px);display:flex;flex-direction:column;overflow:hidden;background:#192638;border:1px solid #34465d;border-radius:16px;box-shadow:0 24px 80px #000a}.picker-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px;border-bottom:1px solid #34445b}.picker-head h3{margin:0;font-size:16px}.picker-close{width:34px;height:34px;border:1px solid #43566d;border-radius:9px;background:#111a27;color:#dce7f4;font-size:20px;cursor:pointer}.picker-list{overflow-y:auto;overscroll-behavior:contain;padding:9px;display:grid;gap:6px}.picker-option{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 13px;border:1px solid #34445b;border-radius:10px;background:#111a27;color:var(--text);font:inherit;text-align:left;cursor:pointer}.picker-option:hover:not(:disabled),.picker-option:focus-visible{border-color:#35b8ed;background:#183247;outline:none}.picker-option:disabled{opacity:.45;cursor:not-allowed}.picker-option small{display:block;color:var(--muted);font-size:11px;margin-top:2px}.picker-empty{padding:18px;color:var(--muted);text-align:center}.logout-pill.icon-only{width:39px;padding:0}.picker-option>span:first-child{min-width:0;overflow-wrap:anywhere}.picker-option>span:last-child{flex:0 0 auto;white-space:nowrap}
 
+/* Checkbox, styled like the radio controls */
+input[type="checkbox"]{appearance:none;-webkit-appearance:none;width:18px;height:18px;min-width:18px;padding:0;margin:0;border:1.5px solid #61738a;border-radius:5px;background:#111a27;display:inline-grid;place-content:center;cursor:pointer;transition:border-color .18s,box-shadow .18s}
+input[type="checkbox"]::before{content:"";width:9px;height:5px;border-left:2px solid #07151e;border-bottom:2px solid #07151e;transform:rotate(-45deg) scale(0);margin-top:-2px;transition:transform .14s ease}
+input[type="checkbox"]:checked{border-color:var(--blue);background:var(--blue);box-shadow:0 0 0 3px #35b8ed20}
+input[type="checkbox"]:checked::before{transform:rotate(-45deg) scale(1)}
+input[type="checkbox"]:disabled{opacity:.45;cursor:not-allowed}
+input[type="checkbox"]:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.radio-option:has(input:disabled){opacity:.7;cursor:not-allowed}
 /* Radio controls, if used by future form fields */
 input[type="radio"]{appearance:none;-webkit-appearance:none;width:18px;height:18px;min-width:18px;padding:0;margin:0;border:1.5px solid #61738a;border-radius:50%;background:#111a27;display:inline-grid;place-content:center;cursor:pointer;transition:border-color .18s,box-shadow .18s}
 input[type="radio"]::before{content:"";width:8px;height:8px;border-radius:50%;transform:scale(0);transition:transform .14s ease;background:#07151e}
@@ -52,21 +60,83 @@ input[type="radio"]:focus-visible{outline:2px solid var(--blue);outline-offset:3
 .loginbox h2{margin:0 0 5px;font-size:21px}.loginbox p{margin:0 0 20px;color:var(--muted);font-size:13px}.loginbox form{gap:13px}.loginerr{color:#ff9da4;font-size:12px;min-height:17px}
 .loginhead{display:flex;align-items:center;gap:12px;margin-bottom:18px}.loginhead .logo{flex:0 0 46px}
 
+
+.dlg-veil{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(5,10,18,.78);backdrop-filter:blur(7px)}.dlg-veil.show{display:flex}
+.dlg-box{width:min(460px,100%);max-height:80vh;display:flex;flex-direction:column;overflow:hidden;background:#192638;border:1px solid #34465d;border-radius:16px;box-shadow:0 24px 80px #000a}
+.dlg-head{display:flex;align-items:center;gap:10px;padding:17px 20px;border-bottom:1px solid #34445b}.dlg-head h3{margin:0;font-size:16px}
+.dlg-icon{flex:0 0 auto;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;background:#183a4a;color:var(--blue)}.dlg-box.danger .dlg-icon{background:#4a2530;color:#ff9da4}.dlg-box.warn .dlg-icon{background:#4a3410;color:#ffc778}
+.dlg-msg{padding:18px 20px;color:#cfdbe9;font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto}
+.dlg-msg a{display:inline;color:var(--blue);font-size:inherit;margin:0;line-height:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}.dlg-msg a:hover{filter:brightness(1.2)}
+.dlg-actions{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px 18px}.dlg-actions .btn{min-height:38px;padding:9px 18px;font-size:13px}
+.error a{display:inline;color:var(--blue);font-size:inherit;margin:0;text-decoration:underline}
+
+.actions .btn.icon-btn,.actions.unmanaged-actions .btn.icon-btn{padding:0!important;width:29.1px;min-width:29.1px}
+.btn.icon-btn svg{display:block;pointer-events:none}
+.set-veil{position:fixed;inset:0;z-index:15;display:none;align-items:flex-start;justify-content:center;padding:28px 18px;overflow-y:auto;background:rgba(5,10,18,.78);backdrop-filter:blur(7px)}.set-veil.show{display:flex}
+.set-box{width:min(680px,100%);margin:auto;display:flex;flex-direction:column;background:#192638;border:1px solid #34465d;border-radius:16px;box-shadow:0 24px 80px #000a}
+.set-body{display:grid;gap:14px;padding:18px}
+.set-sec{border:1px solid #2f4057;border-radius:13px;padding:16px 16px 14px;background:#142031}
+.set-sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}.set-sec h4{margin:0;font-size:15px}
+.set-desc{margin:0 0 12px;color:var(--muted);font-size:12.5px;line-height:1.5}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.set-row.end{justify-content:flex-end}
+.set-val{font-weight:650;font-size:14px;overflow-wrap:anywhere}
+.set-sec .btn{min-height:36px;padding:8px 14px;font-size:13px;white-space:nowrap}
+.set-sec .meta{margin-top:2px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-line}
+.chk{display:flex;gap:11px;align-items:flex-start;padding:9px 0;border-top:1px solid #243449}.chk:first-child{border-top:0}
+.chk-l{font-size:13px;font-weight:650}
+.dot{flex:0 0 10px;width:10px;height:10px;margin-top:5px;border-radius:50%}.dot.ok{background:#31e58d;box-shadow:0 0 0 3px #31e58d22}.dot.warn{background:#ffc778;box-shadow:0 0 0 3px #ffc77822}.dot.bad{background:#ff5965;box-shadow:0 0 0 3px #ff596522}
+.meta a,.set-desc a{display:inline;color:var(--blue);font-size:inherit;margin:0;text-decoration:underline;text-underline-offset:2px}
+#funnelStatusBox{margin-top:10px}#funnelStatusBox:empty{display:none}
+.set-sec details{margin-top:8px}.set-sec summary{cursor:pointer;color:var(--muted);font-size:12px}.set-sec pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101a27;border:1px solid var(--line);padding:10px;border-radius:9px;color:#b8c6d8;font-size:11px;margin:8px 0 0}
+.tfa-qr{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:12px 0}.tfa-qr img{width:180px;height:180px;border-radius:10px;background:#fff;padding:0;image-rendering:pixelated}
+.tfa-key{display:block;margin-top:6px;padding:8px 10px;border-radius:8px;background:#101a27;border:1px solid var(--line);color:#dce7f4;font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em;word-break:break-all;user-select:all}
+.tfa-codes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}.tfa-codes code{padding:9px 10px;text-align:center;border-radius:8px;background:#101a27;border:1px solid var(--line);color:#dce7f4;font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.05em;user-select:all}
+.tfa-form{display:grid;gap:12px;margin-top:6px}.tfa-form .error{min-height:0}.tfa-form .error:empty{display:none}
+#twoFaForm{display:none}
+@media(max-width:560px){.tfa-codes{grid-template-columns:1fr}.tfa-qr{justify-content:center}}
+
+.wrap{max-width:1218px}.grid{grid-template-columns:minmax(0,1.783fr) minmax(0,1fr)}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.actions .btn,.actions.unmanaged-actions .btn{min-height:34.5px;height:34.5px}
+.actions .btn.icon-btn,.actions.unmanaged-actions .btn.icon-btn{width:34.5px;min-width:34.5px;height:34.5px;min-height:34.5px}
+.dlg-msg a.btn{display:inline-flex;align-items:center;justify-content:center;width:fit-content;margin:0;padding:9px 18px;font-size:13px;line-height:1.5;color:#071a28;text-decoration:none;white-space:nowrap}
+.dlg-msg a.btn:hover{filter:brightness(1.08)}
+.dlg-linkrow{margin-top:14px;white-space:normal}
+.rinfo{display:grid;gap:2px;min-width:0}.rline{line-height:1.4;overflow-wrap:anywhere}.rline .rl{color:var(--muted);font-size:12px}.rline.rname{font-weight:650}.rline.rname .rl{font-weight:400}
+
+.routes{grid-template-columns:minmax(0,1fr) 104px 88px auto;column-gap:14px;row-gap:10px}
+.routes>.route{grid-column:1/-1;grid-template-columns:subgrid;column-gap:14px}
+.routes>.empty{grid-column:1/-1}
+.rline:not(.rname){font-size:12.5px}
+@media(max-width:800px){.routes{grid-template-columns:minmax(0,1fr) 104px 88px}.routes>.route{grid-template-columns:subgrid}}
+.wrap{padding-bottom:0}.footer{margin-bottom:0;padding-bottom:12px}
+@media(max-width:800px){.wrap{padding-bottom:0}}
+.grid{align-items:start}
+#error:empty{display:none}
+#addForm{gap:12px}
+.grid>.panel:first-child{align-self:stretch}
 </style>
 </head>
 <body>
 <div class="loginveil" id="loginveil"><div class="loginbox">
   <div class="loginhead"><div class="logo"><img src="/tailscale.svg" alt="" aria-hidden="true"></div><div><h2>Welcome back</h2><div class="sub">Tailscale HTTPS Manager</div></div></div>
-  <p>Sign in to manage your Tailscale HTTPS routes.</p>
+  <p id="loginIntro">Sign in to manage your Tailscale HTTPS routes.</p>
   <form id="loginForm">
     <label>Username<input name="username" autocomplete="username" value="admin" required></label>
     <label>Password<input name="password" type="password" autocomplete="current-password" required autofocus></label>
     <button class="btn" type="submit" id="loginBtn">Sign in</button>
     <div class="loginerr" id="loginerr"></div>
   </form>
+  <form id="twoFaForm">
+    <label>Authentication code<input name="code" inputmode="text" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" maxlength="14" placeholder="123456" required></label>
+    <div class="hint" style="margin:0">Enter the 6-digit code from your authenticator app, or one of your recovery codes.</div>
+    <button class="btn" type="submit" id="twoFaBtn">Verify</button>
+    <button class="btn secondary" type="button" id="twoFaBack">Back</button>
+    <div class="loginerr" id="twoFaErr"></div>
+  </form>
 </div></div>
 <main class="wrap">
-<header class="top"><div class="brand"><div class="logo"><img src="/tailscale.svg" alt="" aria-hidden="true"></div><div><h1>Tailscale HTTPS Manager</h1><div class="sub">Manage HTTPS entry points to your Docker applications</div></div></div><div style="display:flex;align-items:center;gap:10px"><div class="connection-pill checking" id="connection" role="status" aria-live="polite">Connecting to Tailscale…</div><button class="logout-pill" id="logoutBtn" type="button">Log out</button></div></header>
+<header class="top"><div class="brand"><div class="logo"><img src="/tailscale.svg" alt="" aria-hidden="true"></div><div><h1>Tailscale HTTPS Manager</h1><div class="sub">Manage HTTPS entry points to your Docker applications</div></div></div><div style="display:flex;align-items:center;gap:10px"><div class="connection-pill checking" id="connection" role="status" aria-live="polite">Connecting to Tailscale…</div><button class="logout-pill" id="logoutBtn" type="button">Log out</button><button class="logout-pill icon-only" id="settingsBtn" type="button" aria-haspopup="dialog" aria-controls="settingsVeil" aria-label="Settings" title="Settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></header>
 <div class="grid">
 <section class="panel"><h2>HTTPS routes</h2><div class="routes" id="routes"><div class="empty">Loading routes…</div></div>
 <div class="statusbox"><details><summary>View raw Tailscale Serve status</summary><pre id="raw">Loading…</pre></details></div>
@@ -82,22 +152,47 @@ input[type="radio"]:focus-visible{outline:2px solid var(--blue);outline-offset:3
 <input type="hidden" name="targetPort" id="targetPort" value="">
 <button class="picker-trigger" id="targetPortPicker" type="button" aria-haspopup="dialog" aria-controls="pickerVeil" disabled><span class="placeholder" id="targetPortLabel">Select an application first</span><span class="chevron" aria-hidden="true"></span></button>
 </label>
-<label>Tailscale HTTPS port<input name="httpsPort" type="number" min="1" max="65535" placeholder="Finding available port…" required></label>
+<label>Tailscale HTTPS port<input name="httpsPort" type="number" inputmode="numeric" step="1" min="8443" max="8999" value="8443" placeholder="8443" required><span class="hint" id="portHint" style="margin:0">Allowed ports: 8443–8999</span></label>
+<label class="radio-option" for="funnelBox"><input type="checkbox" id="funnelBox" name="funnel" disabled><span>Expose with Tailscale Funnel<small id="funnelHint" style="display:block;color:var(--muted);font-size:11px;margin-top:2px">Checking Funnel availability…</small></span></label>
 <button class="btn" type="submit">＋ Add HTTPS route</button><div class="error" id="error"></div>
 </form>
 
-<div class="notice">Routes remain tailnet-only when configured through Tailscale Serve. This dashboard does not publish services to the public internet.</div>
 </section></div>
 <div class="footer">Tailscale HTTPS Manager · Local administration interface</div>
 </main>
-<div class="picker-veil" id="pickerVeil" role="presentation" aria-hidden="true"><section class="picker-box" role="dialog" aria-modal="true" aria-labelledby="pickerTitle"><header class="picker-head"><h3 id="pickerTitle">Select an application</h3><button class="picker-close" id="pickerClose" type="button" aria-label="Close">×</button></header><div class="picker-list" id="pickerList"></div></section></div>
+<div class="picker-veil" id="pickerVeil" role="presentation" aria-hidden="true"><section class="picker-box" role="dialog" aria-modal="true" aria-labelledby="pickerTitle"><header class="picker-head"><h3 id="pickerTitle">Select an application</h3><button class="picker-close" id="pickerClose" type="button" aria-label="Close">×</button></header><div class="picker-list" id="pickerList"></div><div class="error" id="pickerError" style="padding:0 18px 12px" role="alert"></div></section></div>
+<div class="set-veil" id="settingsVeil" role="presentation" aria-hidden="true"><section class="set-box" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+<header class="picker-head"><h3 id="setTitle">Settings</h3><button class="picker-close" id="setClose" type="button" aria-label="Close">×</button></header>
+<div class="set-body">
+<section class="set-sec" aria-labelledby="h-ts">
+<div class="set-sec-head"><h4 id="h-ts">Tailscale container</h4></div>
+<p class="set-desc">The Docker container that runs Tailscale. Routes are kept separately for each container.</p>
+<div class="set-row"><div><div class="set-val" id="tsCurrent">Loading…</div><div class="meta" id="tsDefault"></div></div><button class="btn secondary" id="tsChange" type="button">Change…</button></div>
+</section>
+<section class="set-sec" aria-labelledby="h-funnel">
+<div class="set-sec-head"><h4 id="h-funnel">Funnel</h4><span class="status unknown" id="funnelState">…</span></div>
+<p class="set-desc" id="funnelDesc">Tailscale Funnel makes a route reachable from the public internet.</p>
+<div class="set-row end"><button class="btn secondary" id="funnelCheck" type="button">Check status</button><button class="btn" id="funnelToggle" type="button" disabled>Disable Funnel</button></div>
+<div id="funnelStatusBox" aria-live="polite"></div>
+</section>
+<section class="set-sec" aria-labelledby="h-tfa">
+<div class="set-sec-head"><h4 id="h-tfa">Two-factor authentication</h4><span class="status unknown" id="tfaState">…</span></div>
+<p class="set-desc">Ask for a code from an authenticator app each time you sign in, in addition to your password.</p>
+<div id="tfaBox"></div>
+</section>
+<div class="error" id="setErr" role="alert"></div>
+</div></section></div>
+<div class="dlg-veil" id="dlgVeil" aria-hidden="true"><section class="dlg-box" id="dlgBox" role="alertdialog" aria-modal="true" aria-labelledby="dlgTitle" aria-describedby="dlgMsg"><header class="dlg-head"><span class="dlg-icon" id="dlgIcon" aria-hidden="true">i</span><h3 id="dlgTitle"></h3></header><div class="dlg-msg" id="dlgMsg"></div><div class="dlg-actions"><button type="button" class="btn secondary" id="dlgCancel">Cancel</button><button type="button" class="btn" id="dlgOk">OK</button></div></section></div>
 <script>
 const $=s=>document.querySelector(s);
 let signingOut=false;
-function showLogin(message=""){ $('#loginveil').classList.add('show'); $('#logoutBtn').style.display='none'; if(message) $('#loginerr').textContent=message; }
-function hideLogin(){ $('#loginveil').classList.remove('show'); $('#logoutBtn').style.display='inline-flex'; $('#loginerr').textContent=''; }
-async function api(url,opts={}){const r=await fetch(url,{cache:'no-store',...opts,credentials:'same-origin',headers:{'Content-Type':'application/json',...(opts.headers||{})}});let d={};try{d=await r.json()}catch{}if(r.status===401 && url!='/api/login'){showLogin('Your session has expired. Please sign in again.');throw new Error('Please sign in.')}if(!r.ok)throw new Error(d.error||`Request failed (${r.status})`);return d}
-async function checkSession(){try{const s=await api('/api/session');if(s.authenticated){hideLogin();await Promise.all([refresh(),loadDockerApps(),fillNextHttpsPort()])}else showLogin()}catch(e){showLogin()}}
+let funnelPorts=[];
+let portDirty=false;
+let funnelOn=true;
+function showLogin(message=""){ resetLoginSteps(); for(const id of ['#settingsVeil','#pickerVeil']){const v=$(id);if(v){v.classList.remove('show');v.setAttribute('aria-hidden','true')}} $('#loginveil').classList.add('show'); $('#logoutBtn').style.display='none'; $('#settingsBtn').style.display='none'; if(message) $('#loginerr').textContent=message; }
+function hideLogin(){ $('#loginveil').classList.remove('show'); $('#logoutBtn').style.display='inline-flex'; $('#settingsBtn').style.display='inline-flex'; $('#loginerr').textContent=''; }
+async function api(url,opts={}){const r=await fetch(url,{cache:'no-store',...opts,credentials:'same-origin',headers:{'Content-Type':'application/json',...(opts.headers||{})}});let d={};try{d=await r.json()}catch{}if(r.status===401 && url!='/api/login' && url!='/api/login/2fa'){showLogin('Your session has expired. Please sign in again.');throw new Error('Please sign in.')}if(!r.ok)throw new Error(d.error||`Request failed (${r.status})`);return d}
+async function checkSession(){try{const s=await api('/api/session');if(s.authenticated){hideLogin();await Promise.all([refresh(),loadDockerApps()])}else showLogin()}catch(e){showLogin()}}
 $('#loginForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const form=e.currentTarget;
@@ -106,9 +201,10 @@ $('#loginForm').addEventListener('submit',async e=>{
   button.disabled=true;
   $('#loginerr').textContent='';
   try{
-    await api('/api/login',{method:'POST',body:JSON.stringify({username:f.get('username'),password:f.get('password')})});
+    const r=await api('/api/login',{method:'POST',body:JSON.stringify({username:f.get('username'),password:f.get('password')})});
     const passwordField=form.querySelector('input[name="password"]');
     if(passwordField) passwordField.value='';
+    if(r.twoFactorRequired){showTwoFaStep();return}
     hideLogin();
     await Promise.all([refresh(),loadDockerApps()]);
   }catch(err){
@@ -117,37 +213,286 @@ $('#loginForm').addEventListener('submit',async e=>{
     button.disabled=false;
   }
 });
+
+function resetLoginSteps(){
+  $('#loginForm').style.display='';$('#twoFaForm').style.display='none';
+  $('#loginIntro').textContent='Sign in to manage your Tailscale HTTPS routes.';
+  $('#twoFaErr').textContent='';const c=$('#twoFaForm input[name="code"]');if(c)c.value='';
+}
+function showTwoFaStep(){
+  $('#loginForm').style.display='none';$('#twoFaForm').style.display='grid';
+  $('#loginIntro').textContent='Two-step verification: enter the code from your authenticator app.';
+  $('#loginerr').textContent='';$('#twoFaErr').textContent='';
+  $('#twoFaForm input[name="code"]').focus();
+}
+$('#twoFaBack').addEventListener('click',async()=>{try{await api('/api/logout',{method:'POST'})}catch{}resetLoginSteps();$('#loginForm input[name="password"]').focus()});
+$('#twoFaForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const btn=$('#twoFaBtn');btn.disabled=true;$('#twoFaErr').textContent='';
+  try{
+    const r=await api('/api/login/2fa',{method:'POST',body:JSON.stringify({code:new FormData(e.currentTarget).get('code')})});
+    resetLoginSteps();hideLogin();
+    await Promise.all([refresh(),loadDockerApps()]);
+    if(typeof r.recoveryCodesLeft==='number')await showDialog({title:'Recovery code used',message:`You signed in with a recovery code. You have ${r.recoveryCodesLeft} left. You can set up a fresh set by turning two-factor authentication off and on again in Settings.`,tone:'warn'});
+  }catch(err){
+    $('#twoFaErr').textContent=err.message;
+    if(/enter your password again/i.test(err.message))setTimeout(resetLoginSteps,1500);
+    const c=$('#twoFaForm input[name="code"]');c.select&&c.select();
+  }finally{btn.disabled=false}
+});
 $('#logoutBtn').addEventListener('click',async()=>{try{await api('/api/logout',{method:'POST'});}catch{}showLogin('You have been signed out.');});
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function linkify(text){
+  return esc(text).replace(/https?:\/\/[^\s<]+/g,m=>{
+    let url=m,tail='';
+    while(/[.,;:!?)\]]$/.test(url)){tail=url.slice(-1)+tail;url=url.slice(0,-1)}
+    return `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>${tail}`;
+  });
+}
+function dlgHtml(message){
+  const links=[];
+  const text=String(message??'').replace(/https?:\/\/[^\s<]+/g,m=>{
+    let url=m;while(/[.,;:!?)\]]$/.test(url))url=url.slice(0,-1);
+    if(!links.includes(url))links.push(url);return '';
+  }).replace(/[ \t]+$/gm,'').trim();
+  const label=u=>/\/f\/funnel/.test(u)?'Enable Funnel in Tailscale':'Open link';
+  return esc(text)+links.map(u=>`<div class="dlg-linkrow"><a class="btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${label(u)}</a></div>`).join('');
+}
+let dlgResolve=null,dlgLastFocus=null;
+function showDialog({title='Notice',message='',confirmText='OK',cancelText=null,tone='info'}={}){
+  if(dlgResolve)closeDialog(false);
+  return new Promise(resolve=>{
+    dlgResolve=resolve;dlgLastFocus=document.activeElement;
+    const box=$('#dlgBox');box.className='dlg-box'+(tone==='info'?'':' '+tone);
+    $('#dlgIcon').textContent=tone==='danger'||tone==='warn'?'!':'i';
+    $('#dlgTitle').textContent=title;
+    $('#dlgMsg').innerHTML=dlgHtml(message);
+    const ok=$('#dlgOk'),cancel=$('#dlgCancel');
+    ok.textContent=confirmText;ok.className='btn'+(tone==='danger'?' danger':'');
+    cancel.textContent=cancelText||'Cancel';cancel.style.display=cancelText?'':'none';
+    const veil=$('#dlgVeil');veil.classList.add('show');veil.setAttribute('aria-hidden','false');
+    ok.focus();
+  });
+}
+function closeDialog(result){
+  const veil=$('#dlgVeil');veil.classList.remove('show');veil.setAttribute('aria-hidden','true');
+  const r=dlgResolve;dlgResolve=null;
+  if(dlgLastFocus&&dlgLastFocus.focus)try{dlgLastFocus.focus()}catch{}
+  if(r)r(result);
+}
+const askConfirm=(message,opts={})=>showDialog({title:'Please confirm',confirmText:'Confirm',cancelText:'Cancel',message,...opts});
+const showAlert=(message,opts={})=>showDialog({title:'Something went wrong',message,...opts});
+$('#dlgOk').addEventListener('click',()=>closeDialog(true));
+$('#dlgCancel').addEventListener('click',()=>closeDialog(false));
+$('#dlgVeil').addEventListener('click',e=>{if(e.target===$('#dlgVeil'))closeDialog(false)});
+document.addEventListener('keydown',e=>{
+  if(!dlgResolve)return;
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeDialog(false)}
+  else if(e.key==='Tab'){
+    const f=[...document.querySelectorAll('#dlgBox button,#dlgBox a')].filter(x=>x.offsetParent!==null);
+    if(!f.length)return;const first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  }
+});
+
+// ---------- Settings ----------
+let settingsData=null,tfaView='idle',tfaSetup=null,tfaCodes=null;
+function openSettings(){
+  const v=$('#settingsVeil');v.classList.add('show');v.setAttribute('aria-hidden','false');
+  $('#setErr').textContent='';loadSettings();
+}
+async function closeSettings(){
+  if(tfaCodes&&!await askConfirm('Your recovery codes are only shown once. Have you saved them?',{title:'Close settings',confirmText:'Yes, close',tone:'warn'}))return;
+  if(tfaSetup){try{await api('/api/2fa/cancel',{method:'POST'})}catch{}}
+  tfaView='idle';tfaSetup=null;tfaCodes=null;
+  const v=$('#settingsVeil');v.classList.remove('show');v.setAttribute('aria-hidden','true');
+}
+async function loadSettings(){
+  try{settingsData=await api('/api/settings');renderSettings()}
+  catch(e){$('#setErr').textContent=e.message}
+}
+function renderSettings(){
+  const d=settingsData;if(!d)return;
+  $('#tsCurrent').textContent=d.current;
+  $('#tsDefault').textContent=d.current===d.default?'Using the default container':`Default is “${d.default}”`;
+  renderFunnelSec();renderTfa();
+}
+$('#settingsBtn').addEventListener('click',openSettings);
+$('#setClose').addEventListener('click',closeSettings);
+$('#settingsVeil').addEventListener('click',e=>{if(e.target===$('#settingsVeil'))closeSettings()});
+$('#tsChange').addEventListener('click',openTsPicker);
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||dlgResolve)return;
+  if($('#pickerVeil').classList.contains('show'))return;
+  if($('#settingsVeil').classList.contains('show'))closeSettings();
+});
+
+// Funnel
+const NOTE=' Routes are tailnet-only unless you explicitly make one public with Tailscale Funnel. Anything made public can be reached by anyone on the internet, so the app behind it needs its own strong login.';
+function renderFunnelSec(){
+  const on=settingsData.funnelEnabled;
+  const st=$('#funnelState');st.className='status'+(on?'':' off');st.textContent=on?'Enabled':'Disabled';
+  const b=$('#funnelToggle');b.disabled=false;b.textContent=on?'Disable Funnel':'Enable Funnel';b.className='btn'+(on?' danger':'');
+  $('#funnelDesc').textContent=on
+    ?'Routes can be made public on the internet with Tailscale Funnel. Funnel only works on HTTPS ports 443, 8443 and 10000.'+NOTE
+    :'Funnel is off. Routes cannot be made public until you enable it again.'+NOTE;
+}
+async function toggleFunnelSetting(){
+  const enable=!settingsData.funnelEnabled;
+  if(!enable&&!await askConfirm('Turn off Funnel?\n\nAny route that is currently public will be made private (tailnet only), and routes cannot be made public until you enable Funnel again.',{title:'Disable Funnel',confirmText:'Disable Funnel',tone:'warn'}))return;
+  const btn=$('#funnelToggle');btn.disabled=true;
+  try{
+    const r=await api('/api/funnel',{method:'POST',body:JSON.stringify({enabled:enable})});
+    settingsData.funnelEnabled=r.enabled;renderFunnelSec();
+    refresh();
+    if(r.failed&&r.failed.length)await showAlert('Funnel is now off in the manager, but some routes could not be made private:\n\n'+r.failed.join('\n'),{title:'Check your routes',tone:'warn'});
+    else if(r.madePrivate&&r.madePrivate.length)await showDialog({title:'Funnel disabled',message:`These routes were made private: port ${r.madePrivate.join(', ')}.`});
+    if($('#funnelStatusBox').innerHTML)checkFunnelStatus();
+  }catch(e){await showAlert(e.message,{title:'Could not change Funnel'})}
+  finally{btn.disabled=false}
+}
+$('#funnelToggle').addEventListener('click',toggleFunnelSetting);
+$('#funnelCheck').addEventListener('click',checkFunnelStatus);
+function chk(level,label,detail){return `<div class="chk"><span class="dot ${level}" aria-hidden="true"></span><div><div class="chk-l">${esc(label)}</div><div class="meta">${linkify(detail)}</div></div></div>`}
+async function checkFunnelStatus(){
+  const box=$('#funnelStatusBox'),btn=$('#funnelCheck');
+  btn.disabled=true;box.innerHTML='<div class="meta">Checking…</div>';
+  try{
+    const d=await api('/api/funnel/status');
+    if(d.backendState===null){box.innerHTML=chk('bad','Tailscale',`Could not reach Tailscale: ${d.error||'unknown error'}`);return}
+    const rows=[
+      chk(d.enabled?'ok':'warn','Funnel in this manager',d.enabled?'Enabled':'Turned off in these settings'),
+      chk(d.backendState==='Running'?'ok':'warn','Tailscale',`State: ${d.backendState||'unknown'}`),
+      chk(d.httpsCerts===true?'ok':d.httpsCerts===false?'bad':'warn','HTTPS certificates',d.httpsCerts===true?'Enabled for your tailnet':d.httpsCerts===false?'Not enabled. Turn on HTTPS certificates in your DNS settings: https://login.tailscale.com/admin/dns':'Could not be determined'),
+      chk(d.nodeFunnel===true?'ok':d.nodeFunnel===false?'bad':'warn','Funnel permission for this device',d.nodeFunnel===true?'Allowed':d.nodeFunnel===false?'Not detected. Allow Funnel for this device in your tailnet policy. How to: https://tailscale.com/kb/1223/funnel':'Could not be determined. It is checked when you make a route public.'),
+      chk(d.allowedPorts.length?'ok':'bad','Funnel ports in your range',d.allowedPorts.length?`Port ${d.allowedPorts.join(', ')}`:'None. Funnel needs port 443, 8443 or 10000 inside the allowed range (PORT_MIN–PORT_MAX).'),
+      chk('ok','Public routes right now',d.publicRoutes.length?d.publicRoutes.map(r=>r.url||`Port ${r.httpsPort}`).join('\n'):'No routes are public')
+    ];
+    box.innerHTML=rows.join('')+(d.funnelOutput?`<details><summary>Raw Funnel status</summary><pre>${esc(d.funnelOutput)}</pre></details>`:'');
+  }catch(e){box.innerHTML=`<div class="error">${linkify(e.message)}</div>`}
+  finally{btn.disabled=false}
+}
+
+// Two-factor authentication
+async function copyText(text){
+  try{await navigator.clipboard.writeText(text);return true}catch{}
+  try{const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();return ok}catch{return false}
+}
+function renderTfa(){
+  const box=$('#tfaBox'),d=settingsData.twoFactor,on=d.enabled;
+  const st=$('#tfaState');st.className='status'+(on?'':' off');st.textContent=on?'Enabled':'Disabled';
+  if(tfaCodes){
+    box.innerHTML=`<div class="meta" style="white-space:normal">Two-factor authentication is on. Save these recovery codes somewhere safe. Each one works once if you lose access to your authenticator app. <b>They will not be shown again.</b></div>
+<div class="tfa-codes">${tfaCodes.map(c=>`<code>${esc(c)}</code>`).join('')}</div>
+<div class="set-row end"><button class="btn secondary" type="button" id="tfaCopy">Copy codes</button><button class="btn" type="button" id="tfaDone">I have saved them</button></div>`;
+    $('#tfaCopy').onclick=async e=>{const ok=await copyText(tfaCodes.join('\n'));e.target.textContent=ok?'Copied':'Copy failed, select them manually'};
+    $('#tfaDone').onclick=()=>{tfaCodes=null;renderTfa()};
+  }else if(tfaView==='setup'&&tfaSetup){
+    const key=tfaSetup.secret.replace(/(.{4})/g,'$1 ').trim();
+    box.innerHTML=`<div class="meta" style="white-space:normal">1. Scan this QR code with an authenticator app such as Google Authenticator, Microsoft Authenticator, Authy or 1Password.</div>
+<div class="tfa-qr"><img src="${esc(tfaSetup.qr)}" alt="QR code for two-factor setup" width="180" height="180"><div style="min-width:0;flex:1 1 180px"><div class="meta" style="white-space:normal">Cannot scan? Enter this key in your app instead:</div><code class="tfa-key">${esc(key)}</code></div></div>
+<form class="tfa-form" id="tfaVerifyForm"><label>2. Enter the 6-digit code shown in the app<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" required></label>
+<div class="error" id="tfaErr" role="alert"></div>
+<div class="set-row end"><button class="btn secondary" type="button" id="tfaCancel">Cancel</button><button class="btn" type="submit" id="tfaVerifyBtn">Verify and enable</button></div></form>`;
+    $('#tfaCancel').onclick=tfaCancel;
+    $('#tfaVerifyForm').onsubmit=tfaVerify;
+    $('#tfaVerifyForm input').focus();
+  }else if(tfaView==='disable'){
+    box.innerHTML=`<form class="tfa-form" id="tfaDisableForm"><div class="meta" style="white-space:normal">To turn off two-factor authentication, confirm your password and enter a current code (or a recovery code).</div>
+<label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+<label>Authentication code<input name="code" inputmode="text" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" maxlength="14" placeholder="123456" required></label>
+<div class="error" id="tfaErr" role="alert"></div>
+<div class="set-row end"><button class="btn secondary" type="button" id="tfaCancel">Cancel</button><button class="btn danger" type="submit" id="tfaDisableBtn">Disable 2FA</button></div></form>`;
+    $('#tfaCancel').onclick=()=>{tfaView='idle';renderTfa()};
+    $('#tfaDisableForm').onsubmit=tfaDisable;
+    $('#tfaDisableForm input').focus();
+  }else if(on){
+    box.innerHTML=`<div class="set-row"><div class="meta" style="white-space:normal">${d.recoveryLeft} recovery code${d.recoveryLeft===1?'':'s'} left</div><button class="btn danger" type="button" id="tfaOff">Disable 2FA</button></div>`;
+    $('#tfaOff').onclick=()=>{tfaView='disable';renderTfa()};
+  }else{
+    box.innerHTML=`<div class="set-row end"><button class="btn" type="button" id="tfaOn">Enable 2FA</button></div>`;
+    $('#tfaOn').onclick=tfaStart;
+  }
+}
+async function tfaStart(){
+  const b=$('#tfaOn');if(b)b.disabled=true;
+  try{tfaSetup=await api('/api/2fa/setup',{method:'POST'});tfaView='setup';renderTfa()}
+  catch(e){if(b)b.disabled=false;await showAlert(e.message,{title:'Could not start setup'})}
+}
+async function tfaCancel(){try{await api('/api/2fa/cancel',{method:'POST'})}catch{}tfaSetup=null;tfaView='idle';renderTfa()}
+async function tfaVerify(e){
+  e.preventDefault();
+  const btn=$('#tfaVerifyBtn');btn.disabled=true;$('#tfaErr').textContent='';
+  try{
+    const r=await api('/api/2fa/enable',{method:'POST',body:JSON.stringify({code:new FormData(e.currentTarget).get('code')})});
+    tfaCodes=r.recoveryCodes;tfaSetup=null;tfaView='idle';
+    settingsData.twoFactor={enabled:true,recoveryLeft:r.recoveryCodes.length};renderTfa();
+  }catch(err){$('#tfaErr').textContent=err.message;btn.disabled=false}
+}
+async function tfaDisable(e){
+  e.preventDefault();
+  const btn=$('#tfaDisableBtn');btn.disabled=true;$('#tfaErr').textContent='';
+  const f=new FormData(e.currentTarget);
+  try{
+    await api('/api/2fa/disable',{method:'POST',body:JSON.stringify({password:f.get('password'),code:f.get('code')})});
+    settingsData.twoFactor={enabled:false,recoveryLeft:0};tfaView='idle';renderTfa();
+  }catch(err){$('#tfaErr').textContent=err.message;btn.disabled=false}
+}
 async function act(port,action){
-  if(action==='delete'&&!confirm(`Remove the Tailscale HTTPS route on port ${port}?`))return;
+  if(action==='delete'&&!await askConfirm(`Remove the Tailscale HTTPS route on port ${port}?`,{title:'Remove route',confirmText:'Remove',tone:'danger'}))return;
   try{
     if(action==='delete')await api(`/api/routes/${port}`,{method:'DELETE'});
     else await api(`/api/routes/${port}/${action}`,{method:'POST'});
     await refresh();
-  }catch(e){alert(e.message)}
+  }catch(e){await showAlert(e.message)}
 }
 function setConnection(state,message){const el=$('#connection');el.className='connection-pill '+state;el.textContent=message;}
-function render(data){setConnection('connected','Tailscale connected');$('#raw').textContent=data.status||'No status output';const root=$('#routes');if(!data.routes.length){root.innerHTML='<div class="empty">No HTTPS routes found.</div>';return}
-root.innerHTML=data.routes.map(r=>{const live=r.live;const state=live?'<span class="status">Active</span>':(r.enabled?'<span class="status off">Not running</span>':'<span class="status off">Disabled</span>');const detail=r.targetPort?`127.0.0.1:${r.targetPort}`:(r.liveTarget||'Target not recorded');const openLink=r.url?`<a class="btn secondary" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(r.name)} in Tailscale">Open</a>`:'';const buttons=r.managed?`<div class="actions">${live?`<button class="btn secondary" onclick="act(${r.httpsPort},'disable')">Disable</button>`:`<button class="btn secondary" onclick="act(${r.httpsPort},'enable')">Enable</button>`}${openLink}<button class="btn danger" onclick="act(${r.httpsPort},'delete')">Remove</button></div>`:`<div class="actions unmanaged-actions"><span class="btn unmanaged">Unmanaged</span>${openLink}<button class="btn danger" onclick="act(${r.httpsPort},'delete')">Remove</button></div>`;return `<article class="route"><div><div class="name">${esc(r.name)}</div><div class="meta">${esc(detail)} · ${r.managed?'Managed here':'Detected in Tailscale'}</div></div><div class="port">${r.httpsPort}<small>HTTPS port</small></div><div>${state}</div>${buttons}</article>`}).join('')}
+function render(data){funnelPorts=data.funnelPorts||[];funnelOn=data.funnelEnabled!==false;applyPortRange(data.portRange);applySuggestedPort(data.suggestedPort);syncFunnelBox();setConnection('connected','Tailscale connected'+(data.container?' · '+data.container:''));$('#raw').textContent=data.status||'No status output';const root=$('#routes');if(!data.routes.length){root.innerHTML='<div class="empty">No HTTPS routes found.</div>';return}
+root.innerHTML=data.routes.map(r=>{const live=r.live;const state=live?'<span class="status">Active</span>':(r.enabled?'<span class="status off">Not running</span>':'<span class="status off">Disabled</span>');const detail=r.targetPort?`127.0.0.1:${r.targetPort}`:(r.liveTarget||'Target not recorded');const openLink=r.url?`<a class="btn secondary" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(r.name)} in Tailscale">Open</a>`:'';const canFunnel=live&&(r.funnel||funnelPorts.includes(r.httpsPort));const funnelBtn=canFunnel?(r.funnel?`<button class="btn secondary" onclick="toggleFunnel(${r.httpsPort},false)">Make private</button>`:`<button class="btn secondary" onclick="toggleFunnel(${r.httpsPort},true)">Expose</button>`):'';const buttons=r.managed?`<div class="actions">${funnelBtn}${live?`<button class="btn secondary" onclick="act(${r.httpsPort},'disable')">Disable</button>`:`<button class="btn secondary" onclick="act(${r.httpsPort},'enable')">Enable</button>`}${openLink}<button class="btn danger icon-btn" title="Remove route" aria-label="Remove route on port ${r.httpsPort}" onclick="act(${r.httpsPort},'delete')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></div>`:`<div class="actions unmanaged-actions">${funnelBtn}${openLink}<button class="btn danger icon-btn" title="Remove route" aria-label="Remove route on port ${r.httpsPort}" onclick="act(${r.httpsPort},'delete')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></div>`;return `<article class="route"><div class="rinfo"><div class="rline rname">${esc(r.name)}${r.funnel?' <span class="status public" title="Reachable from the public internet">Public</span>':''}</div><div class="rline">${esc(detail)}</div><div class="rline">${r.managed?'Managed here':'Unmanaged'}</div></div><div class="port">${r.httpsPort}<small>HTTPS port</small></div><div>${state}</div>${buttons}</article>`}).join('')}
 async function refresh(){try{const data=await api('/api/status');render(data)}catch(e){setConnection('failed','Tailscale connection failed');$('#routes').innerHTML=`<div class="empty">${esc(e.message)}</div>`;$('#raw').textContent=e.message}}
-async function fillNextHttpsPort(){
-  const field=$('#addForm [name="httpsPort"]');
-  if(field.value) return;
-  try{const data=await api('/api/next-port');field.value=String(data.port);}
-  catch(err){field.placeholder='Enter an available port';console.warn('Could not find an available HTTPS port:',err.message)}
+function applySuggestedPort(p){
+  // Default to the first free port (8443 when available) unless the user typed their own value.
+  const f=$('#addForm [name="httpsPort"]');
+  if(!p){if(!portDirty)f.value='';return}
+  if(!portDirty)f.value=String(p);
 }
-
+function applyPortRange(r){
+  if(!r)return;
+  const f=$('#addForm [name="httpsPort"]');
+  f.min=String(r.min);f.max=String(r.max);
+  $('#portHint').textContent=`Allowed ports: ${r.min}–${r.max}`;
+}
+function syncFunnelBox(){
+  const box=$('#funnelBox'),port=Number($('#addForm [name="httpsPort"]').value);
+  const ok=funnelPorts.includes(port);
+  box.disabled=!ok;if(!ok)box.checked=false;
+  $('#funnelHint').textContent=!funnelOn
+    ?'Funnel is turned off. Enable it in Settings to make routes public.'
+    :!funnelPorts.length
+    ?'Not available: Funnel needs port 443, 8443 or 10000, and none is in the allowed range.'
+    :(ok?'Anyone on the internet will be able to reach this app.':`Only available on port ${funnelPorts.join(', ')}.`);
+}
+async function toggleFunnel(port,enable){
+  const msg=enable
+    ?`Do you want to make the route on port ${port} public on the internet using Tailscale Funnel?\n\nAnyone with the link will be able to reach it. Make sure the app has its own strong login.`
+    :`Make the route on port ${port} private (tailnet only)?`;
+  if(!await askConfirm(msg,enable?{title:'Make route public',confirmText:'Expose',tone:'warn'}:{title:'Make route private',confirmText:'Make private'}))return;
+  try{await api(`/api/routes/${port}/funnel`,{method:'POST',body:JSON.stringify({enabled:enable})});await refresh();}
+  catch(e){await showAlert(e.message,{title:enable?'Could not enable Funnel':'Could not disable Funnel'})}
+}
+$('#addForm [name="httpsPort"]').addEventListener('input',()=>{portDirty=true;syncFunnelBox()});
 let dockerApps=[];
 let pickerMode='app';
 function openPicker(mode){
   pickerMode=mode;
   const veil=$('#pickerVeil'),list=$('#pickerList');
-  $('#pickerTitle').textContent=mode==='app'?'Select Docker application':'Select Docker host port';
+  $('#pickerTitle').textContent=mode==='app'?'Select Docker application':(mode==='ts'?'Select Tailscale container':'Select Docker host port');$('#pickerError').textContent='';
   if(mode==='app'){
     list.innerHTML=dockerApps.length?dockerApps.map((a,i)=>{const ports=a.ports||[];const sub=ports.length?`${a.state} · ${ports.length} published port${ports.length===1?'':'s'}`:`${a.state} · no published ports`;return `<button type="button" class="picker-option" data-app-index="${i}" ${ports.length?'':'disabled'}><span>${esc(a.name)}<small>${esc(sub)}</small></span><span aria-hidden="true">›</span></button>`}).join(''):'<div class="picker-empty">No Docker applications found.</div>';
-  }else{
+  }else if(mode==='port'){
     const app=dockerApps[Number($('#dockerApp').value)];
     const ports=app?.ports||[];
     list.innerHTML=ports.length?ports.map((p,i)=>`<button type="button" class="picker-option" data-port-index="${i}"><span>${p.hostPort}<small>Container ${p.containerPort}/${esc(p.protocol)}${p.hostIp?' · '+esc(p.hostIp):''}</small></span><span aria-hidden="true">›</span></button>`).join(''):'<div class="picker-empty">No published host ports for this application.</div>';
@@ -158,10 +503,40 @@ function openPicker(mode){
 function closePicker(){const veil=$('#pickerVeil');veil.classList.remove('show');veil.setAttribute('aria-hidden','true');}
 $('#dockerAppPicker').addEventListener('click',()=>openPicker('app'));
 $('#targetPortPicker').addEventListener('click',()=>{if(!$('#targetPortPicker').disabled)openPicker('port')});
+async function openTsPicker(){
+  openPicker('ts');
+  const list=$('#pickerList');
+  list.innerHTML='<div class="picker-empty">Loading containers…</div>';
+  try{
+    const d=await api('/api/settings');
+    const items=d.containers.map(c=>{const inUse=c.name===d.current;const running=c.state==='running';return `<button type="button" class="picker-option" data-ts-name="${esc(c.name)}" ${running?'':'disabled'}><span>${esc(c.name)}<small>${esc(c.image)} · ${esc(c.state)}${c.likely?' · looks like Tailscale':''}</small></span><span aria-hidden="true">${inUse?'✓ In use':'›'}</span></button>`});
+    if(d.current!==d.default)items.unshift(`<button type="button" class="picker-option" data-ts-name=""><span>Use default (${esc(d.default)})<small>Reset to the TAILSCALE_CONTAINER value</small></span><span aria-hidden="true">↺</span></button>`);
+    list.innerHTML=items.length?items.join(''):'<div class="picker-empty">No Docker containers found.</div>';
+    const first=list.querySelector('button:not(:disabled)');if(first)first.focus();
+  }catch(err){list.innerHTML=`<div class="picker-empty">${esc(err.message)}</div>`}
+}
+async function chooseTsContainer(name){
+  $('#pickerError').textContent='';
+  const buttons=$('#pickerList').querySelectorAll('button');buttons.forEach(b=>b.disabled=true);
+  try{
+    const r=await api('/api/settings',{method:'POST',body:JSON.stringify({container:name})});
+    closePicker();
+    portDirty=false;
+    if($('#settingsVeil').classList.contains('show'))loadSettings();
+    setConnection('checking','Connecting to Tailscale…');
+    await Promise.all([refresh(),loadDockerApps()]);
+    if(r.warning)await showAlert(r.warning,{title:'Heads up',tone:'warn'});
+  }catch(err){
+    $('#pickerError').textContent=err.message;
+    buttons.forEach(b=>{b.disabled=false});
+  }
+}
 $('#pickerClose').addEventListener('click',closePicker);
 $('#pickerVeil').addEventListener('click',e=>{if(e.target===$('#pickerVeil'))closePicker()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#pickerVeil').classList.contains('show'))closePicker()});
 $('#pickerList').addEventListener('click',e=>{
+  const tsButton=e.target.closest('[data-ts-name]');
+  if(tsButton){chooseTsContainer(tsButton.dataset.tsName);return;}
   const appButton=e.target.closest('[data-app-index]');
   if(appButton){
     const index=Number(appButton.dataset.appIndex),app=dockerApps[index];
@@ -184,16 +559,19 @@ async function loadDockerApps(){
     $('#dockerAppLabel').textContent='Choose a Docker application…';$('#dockerAppLabel').classList.add('placeholder');
   }catch(err){$('#dockerAppLabel').textContent='Could not load Docker applications';console.error(err)}
 }
-$('#addForm').addEventListener('submit',async e=>{e.preventDefault();$('#error').textContent='';const f=new FormData(e.currentTarget);const body=Object.fromEntries(f.entries());body.httpsPort=Number(body.httpsPort);body.targetPort=Number(body.targetPort);try{
+$('#addForm').addEventListener('submit',async e=>{e.preventDefault();$('#error').textContent='';const f=new FormData(e.currentTarget);const body=Object.fromEntries(f.entries());body.httpsPort=Number(body.httpsPort);body.targetPort=Number(body.targetPort);body.funnel=$('#funnelBox').checked;
+  if(body.funnel&&!await askConfirm(`Do you want to make "${body.name}" public on the internet using Tailscale Funnel?\n\nAnyone with the link will be able to reach it. Make sure the app has its own strong login.`,{title:'Make route public',confirmText:'Expose',tone:'warn'}))return;
+  try{
   $('#addForm button[type="submit"]').disabled=true;
   await api('/api/routes',{method:'POST',body:JSON.stringify(body)});
+  $('#addForm').reset();
+  portDirty=false;
   await refresh();
   await loadDockerApps();
-  $('#addForm').reset();
   $('#dockerApp').value='';$('#dockerAppLabel').textContent='Choose a Docker application…';$('#dockerAppLabel').classList.add('placeholder');
   $('#targetPort').value='';$('#targetPortLabel').textContent='Select an application first';$('#targetPortLabel').classList.add('placeholder');$('#targetPortPicker').disabled=true;
-  await fillNextHttpsPort();
-}catch(err){$('#error').textContent=err.message}
+  syncFunnelBox();
+}catch(err){$('#error').innerHTML=linkify(err.message);await showAlert(err.message,{title:'Could not add route'})}
 finally{$('#addForm button[type="submit"]').disabled=false}});
 checkSession();setInterval(()=>{if(!$('#loginveil').classList.contains('show'))refresh()},15000);
 </script></body></html>

@@ -10,10 +10,20 @@ services:
       MANAGER_USER: "admin"
       MANAGER_PASSWORD: "CHANGE-THIS-TO-A-LONG-RANDOM-PASSWORD"
       SESSION_SECRET: "CHANGE-THIS-TO-A-RANDOM-STRING-OF-AT-LEAST-32-CHARACTERS"
+      # Default Tailscale container. Can be changed later from the UI (saved in ./data/settings.json).
       TAILSCALE_CONTAINER: "tailscale"
       CONFIG_DIR: "/data"
-      PORT_MIN: "1"
-      PORT_MAX: "65535"
+      PORT_MIN: "443"
+      PORT_MAX: "10999"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./data:/data
+x-casaos:
+  hostname: ""
+  icon: https://raw.githubusercontent.com/billyj80/tailscale-https-manager/refs/heads/main/public/tailscale.svg
+  id: tailscale.httpsmanager
+  index: /
+  main: tailscale-https-manager
+  title:
+    custom: tailscale-https-manager
+name: tailscale-https-manager

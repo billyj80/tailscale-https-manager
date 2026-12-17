@@ -4,12 +4,14 @@ A small, password-protected Docker web interface for managing `tailscale serve` 
 
 ## Important security note
 
-Mounting `/var/run/docker.sock` gives this manager effectively root-level control over Docker on the host. Keep this dashboard private, use a long unique password, and do not expose port 7778 through a public reverse proxy. The UI uses a dedicated username/password login page with signed, HTTP-only, SameSite session cookies. Use it only on a trusted LAN or behind a trusted HTTPS access layer. The default in-memory session store is intended for this single-instance lightweight deployment. Tailscale Serve routes created by this app remain tailnet-only.
+Mounting `/var/run/docker.sock` gives this manager effectively root-level control over Docker on the host. Keep this dashboard private, use a long unique password, and do not expose port 7778 through a public reverse proxy. The UI uses a dedicated username/password login page with signed, HTTP-only, SameSite session cookies. Use it only on a trusted LAN or behind a trusted HTTPS access layer. The default in-memory session store is intended for this single-instance lightweight deployment. Routes created by this app are tailnet-only unless you explicitly make one public with Funnel.
 
 ## What it does
 
+- Lets you choose which Tailscale container to manage from the web UI (gear button in the header), without editing `docker-compose.yml`.
 - Lists current Tailscale Serve HTTPS listeners.
-- Adds routes using `tailscale serve --bg --https=PORT http://127.0.0.1:HOST_PORT`.
+- Adds routes using `tailscale serve --bg --https=PORT http://127.0.0.1:HOST_PORT`, or `tailscale funnel ...` for public routes.
+- Shows which routes are public (Funnel) or tailnet-only, and lets you switch them.
 - Enables/disables routes.
 - Removes routes.
 - Opens each application directly through its Tailscale HTTPS hostname and configured port.
@@ -32,16 +34,79 @@ Mounting `/var/run/docker.sock` gives this manager effectively root-level contro
 
 8. Open `http://ZIMAOS-IP:7778` and sign in with user `admin` and the password you configured.
 
+### Docker Compose
+
+The supplied `docker-compose.yml` looks like this. Change the values marked `CHANGE-THIS` before starting it:
+
+```yaml
+services:
+  tailscale-https-manager:
+    container_name: tailscale-https-manager
+    image: tailscale-https-manager:latest
+    build: .
+    restart: unless-stopped
+    ports:
+      - "7778:8080"
+    environment:
+      MANAGER_USER: "admin"
+      MANAGER_PASSWORD: "CHANGE-THIS-TO-A-LONG-RANDOM-PASSWORD"
+      SESSION_SECRET: "CHANGE-THIS-TO-A-RANDOM-STRING-OF-AT-LEAST-32-CHARACTERS"
+      # Default Tailscale container. Can be changed later from the UI (saved in ./data/settings.json).
+      TAILSCALE_CONTAINER: "tailscale"
+      CONFIG_DIR: "/data"
+      PORT_MIN: "443"
+      PORT_MAX: "10999"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./data:/data
+x-casaos:
+  hostname: ""
+  icon: https://raw.githubusercontent.com/billyj80/tailscale-https-manager/refs/heads/main/public/tailscale.svg
+  id: tailscale.httpsmanager
+  index: /
+  main: tailscale-https-manager
+  title:
+    custom: tailscale-https-manager
+name: tailscale-https-manager
+```
+
+| Setting | Purpose |
+| --- | --- |
+| `7778:8080` | Web UI port on the ZimaOS host (container port 8080). Keep it private. |
+| `MANAGER_USER` / `MANAGER_PASSWORD` | Login for the dashboard. Use a long, unique password. |
+| `SESSION_SECRET` | Signs session cookies. At least 32 random characters, kept stable between restarts. |
+| `TAILSCALE_CONTAINER` | Default Tailscale container to manage. Can be changed from the Settings window. |
+| `CONFIG_DIR` | Where saved routes and settings are stored inside the container (`/data`). |
+| `PORT_MIN` / `PORT_MAX` | Allowed Tailscale HTTPS port range. |
+| `/var/run/docker.sock` | Gives the manager access to Docker. See the security note above. |
+| `./data:/data` | Persists `routes.json` and `settings.json`. |
+
+## Choosing the Tailscale container
+
+`TAILSCALE_CONTAINER` in `docker-compose.yml` sets the default. To use a different container (for example `tailscale-network`), click the gear button in the header and pick it from the list of Docker containers on this server.
+
+- The manager checks that the container is running and responds to `tailscale status` before switching, and warns if it is not signed in or not using host networking.
+- The choice is saved in `./data/settings.json` and survives restarts. Choose **Use default** in the same dialog to go back to `TAILSCALE_CONTAINER`.
+- Each Tailscale container keeps its own saved route list: the default uses `routes.json`, others use `routes.<container>.json`.
+- This only lists containers in the Docker instance this manager can reach through its socket, so it cannot manage Tailscale on a different server.
+
 ## Port behaviour
 
-- The Add application form automatically fills the Tailscale HTTPS port with the first unused port, starting at 8443 and checking upward against both live Tailscale Serve listeners and routes saved by this manager. You can still edit the suggested port manually.
-
-- The HTTPS port field accepts values from 1 to 65535. Tailscale Serve performs the final validation when a route is created; ports already configured in Tailscale Serve are rejected by the manager.
-
-- Default HTTPS port allocation range: 1–65535, matching the port range accepted by the manager. Tailscale Serve must also accept the selected port and it must not already be in use.
-- Port 443 is the standard Tailscale HTTPS port and produces a clean URL without `:443`. If another service (for example, Nginx Proxy Manager) already occupies the relevant listener, choose another available port.
+- Tailscale HTTPS ports are restricted to **8443–8999** (`PORT_MIN` / `PORT_MAX` in `docker-compose.yml`). The web form enforces this and the server rejects anything else, so no other port can be chosen when adding an application.
+- The HTTPS port field defaults to **8443**. If 8443 is already in use (by Tailscale Serve or a saved route, including disabled ones), the field defaults to the **next free port** in the allowed range instead. You can still type a different port within the range; if that one is taken, adding the route is rejected.
 - Enter the Docker **host-published** port as the target. Example: Vaultwarden host port `10380` proxies to its container port `80`; WebDAV host port `5005` proxies to whichever internal container port its own Docker mapping specifies.
 - Tailscale uses `127.0.0.1:HOST_PORT` as the backend because the Tailscale container uses host networking.
+
+## Public access with Tailscale Funnel
+
+Funnel makes a route reachable from the **public internet**, not just your tailnet.
+
+- Tick **Make public with Tailscale Funnel** when adding a route, or use **Make public / Make private** on an active route. Public routes show a **Public** badge. Making a route public always asks for confirmation.
+- Tailscale only allows Funnel on HTTPS ports **443, 8443 and 10000**. With the default range 8443–8999, **8443 is the only Funnel-capable port**, so at most one route can be public at a time. Widen `PORT_MIN` / `PORT_MAX` if you need 443 or 10000.
+- Funnel must be allowed for the device in your Tailscale admin console (HTTPS enabled, plus the `funnel` node attribute in the access policy). If it is not, the manager shows Tailscale's message.
+- Routes not created here (such as an existing Vaultwarden route) can also be made public or private from the dashboard.
+- Removing or disabling a route turns Funnel off first.
+- **Never expose this manager (port 7778) through Funnel.** Anything made public needs its own strong login.
 
 ## Existing Vaultwarden route
 
@@ -75,3 +140,29 @@ The manager does not run this command automatically. It detects the live listene
 - Moved the Docker host port selector above the Tailscale HTTPS port field.
 - Made both port fields full width, matching the other form fields.
 - Reduced the Unmanaged, Open and Remove buttons in unmanaged route rows by 15%.
+
+### v2.0
+- Added a **Tailscale container** selector in the UI so the managed Tailscale container can be changed without editing `docker-compose.yml`. The selected container is shown in the connection status.
+- Saved routes are now kept per Tailscale container.
+- Tailscale container selector is now an icon-only gear button; the selection dialog is wider so long container and image names fit.
+- Added Tailscale Funnel support: public/private badge, per-route Make public / Make private, and a Funnel option when adding a route.
+- HTTPS ports are now limited to 8443–8999 by default (`PORT_MIN` / `PORT_MAX`), enforced in the form and on the server.
+- Tailscale commands now time out after 30 seconds instead of hanging.
+- Removed automatic free-port finding; the HTTPS port field now defaults to 8443.
+- The HTTPS port field now defaults to the next free port when 8443 is not available (checked against live Tailscale Serve listeners and saved routes). A port you type yourself is never overwritten.
+- Replaced the browser's native pop-ups (alert / confirm) with dialogs styled to match the dashboard: Remove, Make public / Make private and error messages.
+- Links in messages are now clickable. For example, if Funnel is not enabled on your tailnet, the link Tailscale gives you to enable it opens in a new tab.
+- Add-route errors are also shown in the dialog, with clickable links.
+- **Settings** moved to a gear button to the right of Log out. It opens a Settings window with three sections:
+  1. **Tailscale container**: shows the container in use and lets you change it.
+  2. **Funnel**: turn Funnel on or off for the whole manager, and **Check status** to see Tailscale state, HTTPS certificates, Funnel permission for this device, usable ports and which routes are public right now. Turning Funnel off also makes any public route private.
+  3. **Two-factor authentication**: scan a QR code with an authenticator app (Google Authenticator, Microsoft Authenticator, Authy, 1Password and similar), confirm with a code, and save the 8 one-time recovery codes. Sign-in then asks for a code after the password. Turning it off needs your password and a current code.
+- The Remove button is now a bin icon.
+- Repeated failed sign-ins (password or code) are temporarily blocked: 8 failures within 15 minutes.
+- New dependency: `qrcode` (installed automatically when the image is built).
+
+## Two-factor authentication notes
+
+- The 2FA secret and hashed recovery codes are stored in `./data/settings.json` (file mode 600). Keep `./data` private.
+- A code can only be used once. If you just signed in with a code and then need another one straight away, wait for the app to show the next code.
+- **Locked out?** Use a recovery code at the code prompt. If you have none left, stop the container, delete the `"twoFactor"` entry from `./data/settings.json`, and start it again.
