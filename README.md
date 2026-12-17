@@ -109,7 +109,7 @@ Funnel makes a route reachable from the **public internet**, not just your tailn
 - Removing or disabling a route turns Funnel off first.
 - **Never expose this manager (port 7778) through Funnel.** Anything made public needs its own strong login.
 
-## Existing Vaultwarden route
+## Existing routes
 
 The supplied guide describes the current route as:
 
