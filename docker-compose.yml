@@ -1,0 +1,19 @@
+services:
+  tailscale-https-manager:
+    container_name: tailscale-https-manager
+    image: tailscale-https-manager:latest
+    build: .
+    restart: unless-stopped
+    ports:
+      - "7778:8080"
+    environment:
+      MANAGER_USER: "admin"
+      MANAGER_PASSWORD: "CHANGE-THIS-TO-A-LONG-RANDOM-PASSWORD"
+      SESSION_SECRET: "CHANGE-THIS-TO-A-RANDOM-STRING-OF-AT-LEAST-32-CHARACTERS"
+      TAILSCALE_CONTAINER: "tailscale"
+      CONFIG_DIR: "/data"
+      PORT_MIN: "1"
+      PORT_MAX: "65535"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./data:/data
