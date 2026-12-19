@@ -42,7 +42,8 @@ The supplied `docker-compose.yml` looks like this. Change the values marked `CHA
 services:
   tailscale-https-manager:
     container_name: tailscale-https-manager
-    image: ghcr.io/billyj80/tailscale-https-manager:latest
+    image: tailscale-https-manager:latest
+    build: .
     restart: unless-stopped
     ports:
       - "7778:8080"
@@ -64,11 +65,9 @@ x-casaos:
   id: tailscale.httpsmanager
   index: /
   main: tailscale-https-manager
-  port_map: "7778"
-  scheme: http
   title:
-    custom: Tailscale Manager
-name: Tailscale Manager
+    custom: tailscale-https-manager
+name: tailscale-https-manager
 ```
 
 | Setting | Purpose |
@@ -79,8 +78,28 @@ name: Tailscale Manager
 | `TAILSCALE_CONTAINER` | Default Tailscale container to manage. Can be changed from the Settings window. |
 | `CONFIG_DIR` | Where saved routes and settings are stored inside the container (`/data`). |
 | `PORT_MIN` / `PORT_MAX` | Allowed Tailscale HTTPS port range. |
+| `ALLOW_HTTP` | Optional. Set to `true` to ignore the **Block HTTP** setting (lock-out recovery). Leave it unset normally. |
 | `/var/run/docker.sock` | Gives the manager access to Docker. See the security note above. |
 | `./data:/data` | Persists `routes.json` and `settings.json`. |
+
+## ARM and Synology
+
+The app is pure JavaScript with no native modules, and the base image `node:22-alpine` supports ARM, so it runs on ARM CPUs (Synology, Raspberry Pi and similar) as well as Intel/AMD.
+
+- **Build on the NAS (works everywhere):** `docker compose up -d --build` builds an image for the NAS's own CPU, so nothing extra is needed.
+- **Pull a ready-made image:** the GitHub Actions workflow in `.github/workflows/docker-publish.yml` publishes one multi-architecture image (`linux/amd64`, `linux/arm64`, `linux/arm/v7`) to `ghcr.io/billyj80/tailscale-https-manager` with the version tag and `latest`. Docker picks the right one for the CPU automatically. To use it, in `docker-compose.yml` set `image: ghcr.io/billyj80/tailscale-https-manager:latest` and remove the `build: .` line. If the package is private, make it public in the GitHub package settings or run `docker login ghcr.io` on the NAS.
+- **Synology notes:** use Container Manager (or `docker compose` over SSH). The Docker socket path `/var/run/docker.sock` is the same on DSM. The Tailscale container must use host networking, as on ZimaOS, and the UI port `7778` must be free on the NAS. Check your CPU with `uname -m` (`aarch64` = arm64, `armv7l` = arm/v7).
+- If the `arm/v7` part of the workflow ever fails to build, delete `,linux/arm/v7` from `platforms:` in the workflow.
+
+## Blocking plain HTTP
+
+Open **Settings → Block HTTP** and switch it on to allow HTTPS only. Requests that did not arrive over HTTPS are refused with a 403 page, including the login page and the API, so `http://ZIMAOS-IP:7778` stops working and you open the manager through its Tailscale HTTPS address instead (for example by adding a route to port 7778 with this manager).
+
+- HTTPS is detected from the `X-Forwarded-Proto: https` header that Tailscale Serve or a reverse proxy adds (`X-Forwarded-Ssl: on` and `Forwarded: proto=https` are also accepted). The container itself still listens on plain HTTP.
+- The switch can only be turned on from a page you opened over HTTPS. This stops you locking yourself out, and it also tells you if your proxy does not send the header.
+- The setting is saved in `./data/settings.json` and survives restarts. `/api/health` stays reachable over HTTP for health checks.
+- **If you are locked out** (for example the HTTPS route was removed): set `ALLOW_HTTP: "true"` on the container and restart it, switch the setting off, then remove `ALLOW_HTTP` again. Deleting the `httpsOnly` line from `./data/settings.json` also works.
+- This is a browser-level guard. The header can be faked by someone who can reach port 7778 directly, so for strong isolation also avoid publishing 7778 to your LAN, for example `"127.0.0.1:7778:8080"` once your HTTPS route works.
 
 ## Choosing the Tailscale container
 
@@ -107,9 +126,9 @@ Funnel makes a route reachable from the **public internet**, not just your tailn
 - Funnel must be allowed for the device in your Tailscale admin console (HTTPS enabled, plus the `funnel` node attribute in the access policy). If it is not, the manager shows Tailscale's message.
 - Routes not created here (such as an existing Vaultwarden route) can also be made public or private from the dashboard.
 - Removing or disabling a route turns Funnel off first.
-- **Never expose this manager (port 7778) through Funnel.** Anything made public needs its own strong login.
+- This manager can be given its own HTTPS port, but the server refuses to put it on Funnel. **Never expose this manager (port 7778) through Funnel.** Anything made public needs its own strong login.
 
-## Existing routes
+## Existing Vaultwarden route
 
 The supplied guide describes the current route as:
 
@@ -161,6 +180,13 @@ The manager does not run this command automatically. It detects the live listene
 - The Remove button is now a bin icon.
 - Repeated failed sign-ins (password or code) are temporarily blocked: 8 failures within 15 minutes.
 - New dependency: `qrcode` (installed automatically when the image is built).
+
+### v2.1
+- Added a GitHub link next to Buy me a coffee in Settings.
+- This manager now appears in the **Select Docker application** list, so you can give it its own HTTPS port. It is marked "This manager" and cannot be made public with Funnel (the server refuses it).
+- Multi-architecture support: the image now builds for `linux/amd64`, `linux/arm64` and `linux/arm/v7`, so it runs on ARM Synology models. Added a GitHub Actions workflow that publishes the multi-arch image to ghcr.io, plus a `.dockerignore`.
+- **Settings → Block HTTP**: a switch that refuses plain HTTP and allows HTTPS only. It can only be turned on from an HTTPS page, so you cannot lock yourself out by accident. `ALLOW_HTTP=true` is the recovery override.
+- **Settings → Support**: a Buy me a coffee button at the bottom of the Settings window.
 
 ## Two-factor authentication notes
 

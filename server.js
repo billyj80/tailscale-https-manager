@@ -23,6 +23,16 @@ const funnelPortsInRange = () => FUNNEL_PORTS.filter(p => p >= PORT_MIN && p <= 
 // Funnel can be switched off for the whole manager from Settings (saved in settings.json).
 const funnelEnabled = () => readSettings().funnelDisabled !== true;
 const funnelPorts = () => funnelEnabled() ? funnelPortsInRange() : [];
+const SELF_CONTAINER = "tailscale-https-manager";
+const SELF_FUNNEL_MSG = "This manager cannot be made public with Funnel. It controls Docker, so it must stay tailnet-only.";
+// Host ports this manager's own container is published on (used to keep it off Funnel).
+async function selfHostPorts() {
+  try {
+    const list = await docker.listContainers({ all: true });
+    const me = list.find(c => (c.Names || []).some(n => n.replace(/^\//, "") === SELF_CONTAINER));
+    return me ? (me.Ports || []).map(p => Number(p.PublicPort)).filter(n => n > 0) : [];
+  } catch { return []; }
+}
 const FUNNEL_OFF_MSG = "Funnel is turned off. Enable it in Settings → Funnel first.";
 
 if (!PASSWORD || PASSWORD.includes("CHANGE-THIS")) {
@@ -172,6 +182,29 @@ function requireLogin(req, res, next) {
 }
 
 app.disable("x-powered-by");
+
+// ---- HTTPS-only mode ----------------------------------------------------
+// The manager itself speaks plain HTTP on its container port. HTTPS reaches it through
+// Tailscale Serve (or a reverse proxy), which marks each request with X-Forwarded-Proto.
+// When "Block HTTP" is switched on in Settings, any request that did not arrive over
+// HTTPS is refused. Set ALLOW_HTTP=true to override the setting (lock-out recovery).
+const httpsOnlyEnabled = () => readSettings().httpsOnly === true;
+const httpsOnlyActive = () => httpsOnlyEnabled() && process.env.ALLOW_HTTP !== "true";
+function isHttps(req) {
+  if (req.socket && req.socket.encrypted) return true;
+  const first = v => String(v || "").split(",")[0].trim().toLowerCase();
+  if (first(req.headers["x-forwarded-proto"]) === "https") return true;
+  if (first(req.headers["x-forwarded-ssl"]) === "on") return true;
+  return /(?:^|[;,\s])proto=https(?:[;,\s]|$)/i.test(String(req.headers["forwarded"] || ""));
+}
+const HTTP_BLOCKED_MSG = "Plain HTTP is blocked. Open this manager through its HTTPS address.";
+const HTTP_BLOCKED_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HTTPS required</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0e1623;color:#e8f1fb;font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}main{max-width:460px;margin:24px;padding:28px;border:1px solid #34465d;border-radius:16px;background:#192638}h1{margin:0 0 10px;font-size:20px}p{margin:0;color:#a9b8cb}</style></head><body><main><h1>HTTPS required</h1><p>Plain HTTP access to Tailscale HTTPS Manager is turned off. Open it through its HTTPS address instead.</p></main></body></html>`;
+app.use((req, res, next) => {
+  if (!httpsOnlyActive() || isHttps(req) || req.path === "/api/health") return next();
+  res.status(403);
+  if (req.path.startsWith("/api/")) return res.json({ error: HTTP_BLOCKED_MSG, httpBlocked: true });
+  res.set("Cache-Control", "no-store").type("html").send(HTTP_BLOCKED_PAGE);
+});
 app.use(express.json({ limit: "16kb" }));
 app.use(session({
   name: "tsmanager.sid",
@@ -352,7 +385,6 @@ app.get("/api/docker-apps", async (_req, res) => {
   try {
     const containers = await docker.listContainers({ all: true });
     const apps = containers
-      .filter(c => !(c.Names || []).some(n => n.replace(/^\//, "") === "tailscale-https-manager"))
       .map(c => {
         const name = (c.Names || [c.Id.slice(0, 12)])[0].replace(/^\//, "");
         const ports = (c.Ports || [])
@@ -367,6 +399,7 @@ app.get("/api/docker-apps", async (_req, res) => {
         return {
           id: c.Id,
           name,
+          self: name === SELF_CONTAINER,
           image: c.Image,
           state: c.State,
           status: c.Status,
@@ -380,16 +413,16 @@ app.get("/api/docker-apps", async (_req, res) => {
   }
 });
 
-app.get("/api/settings", async (_req, res) => {
+app.get("/api/settings", async (req, res) => {
   try {
     const list = await docker.listContainers({ all: true });
     const containers = list
       .map(c => ({ name: (c.Names || [c.Id.slice(0, 12)])[0].replace(/^\//, ""), image: c.Image, state: c.State }))
-      .filter(c => c.name !== "tailscale-https-manager")
+      .filter(c => c.name !== SELF_CONTAINER)
       .map(c => ({ ...c, likely: /tailscale/i.test(`${c.name} ${c.image}`) }))
       .sort((a, b) => Number(b.likely) - Number(a.likely) || a.name.localeCompare(b.name));
     const tf = twoFactorConfig();
-    res.json({ ok: true, current: activeContainer, default: TS_CONTAINER, containers, funnelEnabled: funnelEnabled(), twoFactor: { enabled: Boolean(tf), recoveryLeft: tf && Array.isArray(tf.recovery) ? tf.recovery.length : 0 } });
+    res.json({ ok: true, current: activeContainer, default: TS_CONTAINER, containers, funnelEnabled: funnelEnabled(), httpsOnly: { enabled: httpsOnlyEnabled(), overridden: httpsOnlyEnabled() && process.env.ALLOW_HTTP === "true", viaHttps: isHttps(req) }, twoFactor: { enabled: Boolean(tf), recoveryLeft: tf && Array.isArray(tf.recovery) ? tf.recovery.length : 0 } });
   } catch (e) { res.status(500).json({ error: `Could not read Docker containers: ${e.message}` }); }
 });
 app.post("/api/settings", async (req, res) => {
@@ -459,6 +492,7 @@ app.post("/api/routes", async (req, res) => {
     const live = await getLive();
     if (live.listeners.some(r => r.httpsPort === httpsPort)) throw new Error("That HTTPS port is already in use by Tailscale Serve");
     if (funnel && !funnelEnabled()) throw new Error(FUNNEL_OFF_MSG);
+    if (funnel && (await selfHostPorts()).includes(targetPort)) throw new Error(SELF_FUNNEL_MSG);
     if (funnel && !funnelPorts().includes(httpsPort)) throw new Error(`Tailscale Funnel only works on port ${funnelPorts().join(", ") || "443, 8443 or 10000"} within the allowed range`);
     await execTailscale([funnel ? "funnel" : "serve", "--bg", `--https=${httpsPort}`, `http://127.0.0.1:${targetPort}`]);
     config.routes.push({ name, httpsPort, targetPort, enabled: true, managed: true, funnel });
@@ -483,7 +517,8 @@ app.post("/api/routes/:port/enable", async (req, res) => {
     const config = readConfig();
     const route = config.routes.find(r => Number(r.httpsPort) === port);
     if (!route) throw new Error("Route details are not saved; add it again to manage it here");
-    const useFunnel = Boolean(route.funnel) && funnelPorts().includes(port);
+    const selfPorts = await selfHostPorts();
+    const useFunnel = Boolean(route.funnel) && funnelPorts().includes(port) && !selfPorts.includes(Number(route.targetPort));
     await execTailscale([useFunnel ? "funnel" : "serve", "--bg", `--https=${port}`, `http://127.0.0.1:${validatePort(route.targetPort, "Docker host port")}`]);
     route.enabled = true;
     writeConfig(config);
@@ -503,6 +538,7 @@ app.post("/api/routes/:port/funnel", async (req, res) => {
     const route = config.routes.find(r => Number(r.httpsPort) === port);
     const target = route && route.targetPort ? `http://127.0.0.1:${validatePort(route.targetPort, "Docker host port")}` : listener.target;
     if (!target || !/^https?:\/\//.test(target)) throw new Error("Could not determine this route's target");
+    if (enable && (await selfHostPorts()).includes(Number(new URL(target).port))) throw new Error(SELF_FUNNEL_MSG);
     if (enable) {
       await execTailscale(["funnel", "--bg", `--https=${port}`, target]);
     } else {
@@ -574,6 +610,19 @@ app.post("/api/funnel", async (req, res) => {
       if (changed) writeConfig(config);
     }
     res.json({ ok: true, enabled: enable, madePrivate, failed });
+  } catch (e) { res.status(400).json({ error: e.message }); }
+});
+
+// ---- Settings: block plain HTTP -------------------------------------------
+app.post("/api/https-only", (req, res) => {
+  try {
+    const enable = req.body.enabled === true;
+    // Refuse to switch on from a plain-HTTP page: the very next request would be blocked and lock the person out.
+    if (enable && !isHttps(req)) throw new Error("You are on plain HTTP right now. Open the manager through its HTTPS address first, then turn this on.");
+    const settings = readSettings();
+    if (enable) settings.httpsOnly = true; else delete settings.httpsOnly;
+    writeSettings(settings);
+    res.json({ ok: true, enabled: enable });
   } catch (e) { res.status(400).json({ error: e.message }); }
 });
 

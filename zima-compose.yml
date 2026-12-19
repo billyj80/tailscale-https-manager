@@ -26,5 +26,5 @@ x-casaos:
   port_map: "7778"
   scheme: http
   title:
-    custom: Tailscale Manager
-name: Tailscale Manager
+    custom: tailscale-https-manager
+name: tailscale-https-manager

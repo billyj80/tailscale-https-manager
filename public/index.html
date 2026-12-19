@@ -82,6 +82,10 @@ input[type="radio"]:focus-visible{outline:2px solid var(--blue);outline-offset:3
 .set-val{font-weight:650;font-size:14px;overflow-wrap:anywhere}
 .set-sec .btn{min-height:36px;padding:8px 14px;font-size:13px;white-space:nowrap}
 .set-sec .meta{margin-top:2px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-line}
+.switch{position:relative;flex:0 0 auto;width:46px;height:26px;padding:0;border:1px solid #435b75;border-radius:999px;background:#22354a;cursor:pointer;transition:background .18s,border-color .18s}.switch .knob{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#e8f1fb;box-shadow:0 1px 3px #0006;transition:transform .18s}.switch[aria-checked="true"]{background:linear-gradient(180deg,#42c4f2,#27aee4);border-color:#48c8f5}.switch[aria-checked="true"] .knob{transform:translateX(20px);background:#fff}.switch:focus-visible{outline:2px solid #8be0ff;outline-offset:3px}.switch:disabled{opacity:.5;cursor:not-allowed}
+#httpNote{margin-top:10px}#httpNote:empty{display:none}
+#githubLink{display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}
+#buyCoffee{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;background:#ffdd00;border:1px solid #e6c700;color:#000;font-weight:650;box-shadow:none}#buyCoffee:hover:not(:disabled){background:#ffe433;border-color:#e6c700;color:#000;filter:none}
 .chk{display:flex;gap:11px;align-items:flex-start;padding:9px 0;border-top:1px solid #243449}.chk:first-child{border-top:0}
 .chk-l{font-size:13px;font-weight:650}
 .dot{flex:0 0 10px;width:10px;height:10px;margin-top:5px;border-radius:50%}.dot.ok{background:#31e58d;box-shadow:0 0 0 3px #31e58d22}.dot.warn{background:#ffc778;box-shadow:0 0 0 3px #ffc77822}.dot.bad{background:#ff5965;box-shadow:0 0 0 3px #ff596522}
@@ -175,12 +179,23 @@ input[type="radio"]:focus-visible{outline:2px solid var(--blue);outline-offset:3
 <div class="set-row end"><button class="btn secondary" id="funnelCheck" type="button">Check status</button><button class="btn" id="funnelToggle" type="button" disabled>Disable Funnel</button></div>
 <div id="funnelStatusBox" aria-live="polite"></div>
 </section>
+<section class="set-sec" aria-labelledby="h-http">
+<div class="set-sec-head"><h4 id="h-http">Block HTTP</h4><span class="status unknown" id="httpState">…</span></div>
+<p class="set-desc" id="httpDesc">Only allow this manager to be opened over HTTPS. Plain HTTP requests are refused.</p>
+<div class="set-row"><div><div class="set-val">HTTPS only</div><div class="meta" id="httpHint"></div></div><button class="switch" id="httpToggle" type="button" role="switch" aria-checked="false" aria-label="Block HTTP and allow HTTPS only" disabled><span class="knob" aria-hidden="true"></span></button></div>
+<div class="meta" id="httpNote"></div>
+</section>
 <section class="set-sec" aria-labelledby="h-tfa">
 <div class="set-sec-head"><h4 id="h-tfa">Two-factor authentication</h4><span class="status unknown" id="tfaState">…</span></div>
 <p class="set-desc">Ask for a code from an authenticator app each time you sign in, in addition to your password.</p>
 <div id="tfaBox"></div>
 </section>
 <div class="error" id="setErr" role="alert"></div>
+<section class="set-sec" aria-labelledby="h-support">
+<div class="set-sec-head"><h4 id="h-support">Support</h4></div>
+<p class="set-desc">If Tailscale HTTPS Manager is useful to you, you can support its development.</p>
+<div class="set-row" style="justify-content:flex-start"><a class="btn" id="buyCoffee" href="https://buymeacoffee.com/billyj" target="_blank" rel="noopener noreferrer">☕ Buy me a coffee</a><a class="btn secondary" id="githubLink" href="https://github.com/billyj80/tailscale-https-manager" target="_blank" rel="noopener noreferrer"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>GitHub</a></div>
+</section>
 </div></section></div>
 <div class="dlg-veil" id="dlgVeil" aria-hidden="true"><section class="dlg-box" id="dlgBox" role="alertdialog" aria-modal="true" aria-labelledby="dlgTitle" aria-describedby="dlgMsg"><header class="dlg-head"><span class="dlg-icon" id="dlgIcon" aria-hidden="true">i</span><h3 id="dlgTitle"></h3></header><div class="dlg-msg" id="dlgMsg"></div><div class="dlg-actions"><button type="button" class="btn secondary" id="dlgCancel">Cancel</button><button type="button" class="btn" id="dlgOk">OK</button></div></section></div>
 <script>
@@ -318,7 +333,7 @@ function renderSettings(){
   const d=settingsData;if(!d)return;
   $('#tsCurrent').textContent=d.current;
   $('#tsDefault').textContent=d.current===d.default?'Using the default container':`Default is “${d.default}”`;
-  renderFunnelSec();renderTfa();
+  renderFunnelSec();renderHttpSec();renderTfa();
 }
 $('#settingsBtn').addEventListener('click',openSettings);
 $('#setClose').addEventListener('click',closeSettings);
@@ -354,6 +369,29 @@ async function toggleFunnelSetting(){
   }catch(e){await showAlert(e.message,{title:'Could not change Funnel'})}
   finally{btn.disabled=false}
 }
+// Block HTTP (HTTPS only)
+function renderHttpSec(){
+  const h=settingsData&&settingsData.httpsOnly;if(!h)return;
+  const on=h.enabled,t=$('#httpToggle');
+  const st=$('#httpState');st.className='status'+(on?'':' off');st.textContent=on?'HTTP blocked':'HTTP allowed';
+  t.setAttribute('aria-checked',on?'true':'false');
+  t.disabled=!on&&!h.viaHttps;
+  $('#httpHint').textContent=on?'Plain HTTP is refused':'Plain HTTP is allowed';
+  $('#httpNote').textContent=h.overridden
+    ?'ALLOW_HTTP=true is set on the container, so HTTP is still allowed. Remove it for this switch to take effect.'
+    :(!on&&!h.viaHttps?'You are connected over plain HTTP. Open the manager through its HTTPS address to turn this on, otherwise you would lock yourself out.':'');
+}
+async function toggleHttpSetting(){
+  const h=settingsData.httpsOnly,enable=!h.enabled;
+  if(enable&&!await askConfirm('Block plain HTTP?\n\nOnly HTTPS connections will be allowed from now on. Anyone opening this manager over HTTP (for example http://SERVER-IP:7778) will be refused. You are on HTTPS now, so you will not be locked out.',{title:'Block HTTP',confirmText:'Block HTTP',tone:'warn'}))return;
+  const t=$('#httpToggle');t.disabled=true;
+  try{
+    const r=await api('/api/https-only',{method:'POST',body:JSON.stringify({enabled:enable})});
+    h.enabled=r.enabled;
+  }catch(e){await showAlert(e.message,{title:'Could not change HTTP access'})}
+  finally{renderHttpSec()}
+}
+$('#httpToggle').addEventListener('click',toggleHttpSetting);
 $('#funnelToggle').addEventListener('click',toggleFunnelSetting);
 $('#funnelCheck').addEventListener('click',checkFunnelStatus);
 function chk(level,label,detail){return `<div class="chk"><span class="dot ${level}" aria-hidden="true"></span><div><div class="chk-l">${esc(label)}</div><div class="meta">${linkify(detail)}</div></div></div>`}
@@ -491,7 +529,7 @@ function openPicker(mode){
   const veil=$('#pickerVeil'),list=$('#pickerList');
   $('#pickerTitle').textContent=mode==='app'?'Select Docker application':(mode==='ts'?'Select Tailscale container':'Select Docker host port');$('#pickerError').textContent='';
   if(mode==='app'){
-    list.innerHTML=dockerApps.length?dockerApps.map((a,i)=>{const ports=a.ports||[];const sub=ports.length?`${a.state} · ${ports.length} published port${ports.length===1?'':'s'}`:`${a.state} · no published ports`;return `<button type="button" class="picker-option" data-app-index="${i}" ${ports.length?'':'disabled'}><span>${esc(a.name)}<small>${esc(sub)}</small></span><span aria-hidden="true">›</span></button>`}).join(''):'<div class="picker-empty">No Docker applications found.</div>';
+    list.innerHTML=dockerApps.length?dockerApps.map((a,i)=>{const ports=a.ports||[];const sub=(a.self?'This manager · ':'')+(ports.length?`${a.state} · ${ports.length} published port${ports.length===1?'':'s'}`:`${a.state} · no published ports`);return `<button type="button" class="picker-option" data-app-index="${i}" ${ports.length?'':'disabled'}><span>${esc(a.name)}<small>${esc(sub)}</small></span><span aria-hidden="true">›</span></button>`}).join(''):'<div class="picker-empty">No Docker applications found.</div>';
   }else if(mode==='port'){
     const app=dockerApps[Number($('#dockerApp').value)];
     const ports=app?.ports||[];

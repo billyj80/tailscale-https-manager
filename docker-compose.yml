@@ -1,6 +1,8 @@
 services:
   tailscale-https-manager:
     container_name: tailscale-https-manager
+    # Builds on this machine, so it works on Intel/AMD and ARM (e.g. Synology) alike.
+    # To pull the prebuilt multi-arch image instead, use ghcr.io/billyj80/tailscale-https-manager:latest and remove "build: .".
     image: tailscale-https-manager:latest
     build: .
     restart: unless-stopped
