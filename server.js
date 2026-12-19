@@ -491,6 +491,12 @@ function findFreePort(usedPorts) {
   return null;
 }
 
+// Routes follow the order saved from the drag-and-drop list; routes not in it yet (new ones) go last, by port.
+function sortByOrder(routes, order) {
+  const pos = new Map((Array.isArray(order) ? order : []).map((p, i) => [Number(p), i]));
+  const rank = r => pos.has(r.httpsPort) ? pos.get(r.httpsPort) : Infinity;
+  return routes.sort((a, b) => (rank(a) - rank(b)) || (a.httpsPort - b.httpsPort) || 0);
+}
 app.get("/api/status", async (_req, res) => {
   try {
     const [live, config, dnsName] = await Promise.all([getLive(), Promise.resolve(readConfig()), getTailnetDnsName()]);
@@ -505,7 +511,7 @@ app.get("/api/status", async (_req, res) => {
       }
     }
     const usedPorts = new Set([...config.routes.map(r => Number(r.httpsPort)), ...live.listeners.map(l => l.httpsPort)]);
-    res.json({ ok: true, container: activeContainer, routes: routes.sort((a,b) => a.httpsPort-b.httpsPort), status: live.output, portRange: { min: PORT_MIN, max: PORT_MAX }, funnelPorts: funnelPorts(), funnelEnabled: funnelEnabled(), suggestedPort: findFreePort(usedPorts), storageProblem });
+    res.json({ ok: true, container: activeContainer, routes: sortByOrder(routes, config.order), status: live.output, portRange: { min: PORT_MIN, max: PORT_MAX }, funnelPorts: funnelPorts(), funnelEnabled: funnelEnabled(), suggestedPort: findFreePort(usedPorts), storageProblem });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
@@ -526,6 +532,17 @@ app.post("/api/routes", async (req, res) => {
     if (funnel && !funnelPorts().includes(httpsPort)) throw new Error(`Tailscale Funnel only works on port ${funnelPorts().join(", ") || "443, 8443 or 10000"} within the allowed range`);
     await execTailscale([funnel ? "funnel" : "serve", "--bg", `--https=${httpsPort}`, `http://127.0.0.1:${targetPort}`]);
     config.routes.push({ name, httpsPort, targetPort, enabled: true, managed: true, funnel });
+    writeConfig(config);
+    res.json({ ok: true });
+  } catch (e) { res.status(400).json({ error: e.message }); }
+});
+app.post("/api/routes/order", (req, res) => {
+  try {
+    const raw = req.body.order;
+    if (!Array.isArray(raw) || raw.length > 500) throw new Error("Invalid order");
+    const order = [...new Set(raw.map(n => validatePort(n, "HTTPS port")))];
+    const config = readConfig();
+    config.order = order;
     writeConfig(config);
     res.json({ ok: true });
   } catch (e) { res.status(400).json({ error: e.message }); }
@@ -590,6 +607,7 @@ app.delete("/api/routes/:port", async (req, res) => {
     await removeRoute(port);
     const config = readConfig();
     config.routes = config.routes.filter(r => Number(r.httpsPort) !== port);
+    if (Array.isArray(config.order)) config.order = config.order.filter(n => Number(n) !== port);
     writeConfig(config);
     res.json({ ok: true });
   } catch (e) { res.status(400).json({ error: e.message }); }
