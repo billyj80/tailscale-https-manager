@@ -80,7 +80,7 @@ name: tailscale-https-manager
 | `PORT_MIN` / `PORT_MAX` | Allowed Tailscale HTTPS port range. |
 | `ALLOW_HTTP` | Optional. Set to `true` to ignore the **Block HTTP** setting (lock-out recovery). Leave it unset normally. |
 | `/var/run/docker.sock` | Gives the manager access to Docker. See the security note above. |
-| `./data:/data` | Persists `routes.json` and `settings.json`. |
+| `./data:/data` | Persists `routes.json` and `settings.json`. On ZimaOS/CasaOS use an absolute path such as `/DATA/AppData/tailscale-https-manager/data:/data` so the folder is not lost when the app is reinstalled or updated. |
 
 ## ARM and Synology
 

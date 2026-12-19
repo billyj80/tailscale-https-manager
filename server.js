@@ -48,24 +48,58 @@ if (!Number.isInteger(PORT_MIN) || !Number.isInteger(PORT_MAX) || PORT_MIN < 1 |
 }
 
 fs.mkdirSync(CONFIG_DIR, { recursive: true });
+try { fs.accessSync(CONFIG_DIR, fs.constants.W_OK); } catch { console.error(`WARNING: ${CONFIG_DIR} is not writable. Settings and routes will not be saved.`); }
 
 // ---- Tailscale container selection -------------------------------------
 // TAILSCALE_CONTAINER is the default. A container chosen in the web UI is
 // saved in settings.json and overrides it until reset.
 const SETTINGS_FILE = path.join(CONFIG_DIR, "settings.json");
 const CONTAINER_NAME_RE = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$/;
-function readSettings() {
+// Writes a file atomically. The folder is re-created first, because a bind-mounted /data
+// can disappear while the container is running (folder deleted or moved on the host).
+function writeFileAtomic(file, text) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const tmp = file + ".tmp";
   try {
-    const parsed = JSON.parse(fs.readFileSync(SETTINGS_FILE, "utf8"));
-    return parsed && typeof parsed === "object" ? parsed : {};
-  } catch {
-    return {};
+    fs.writeFileSync(tmp, text, { mode: 0o600 });
+    fs.renameSync(tmp, file);
+  } catch (e) {
+    try { fs.unlinkSync(tmp); } catch {}
+    throw new Error(`Could not save ${path.basename(file)} in ${path.dirname(file)} (${e.code || e.message}). Check that the ./data folder exists and is mounted to ${CONFIG_DIR}.`);
   }
 }
+// Last good copy of each file. If the file on disk vanishes or is unreadable, the manager keeps
+// using this copy (so Block HTTP, two-factor and saved routes do not silently switch off) and
+// writes it back to disk.
+const lastGood = new Map();
+let storageProblem = "";
+function readJsonSafe(file, valid) {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(file, "utf8"));
+    if (!valid(parsed)) throw new Error("unexpected content");
+    lastGood.set(file, parsed);
+    storageProblem = "";
+    return { value: parsed };
+  } catch (e) {
+    const missing = e && e.code === "ENOENT";
+    const cached = lastGood.get(file);
+    if (cached) {
+      storageProblem = missing
+        ? `${path.basename(file)} is missing from ${path.dirname(file)}. The folder mounted as ${CONFIG_DIR} may have been deleted or moved.`
+        : `${path.basename(file)} could not be read (${e.message}).`;
+      try { writeFileAtomic(file, JSON.stringify(cached, null, 2)); } catch {}
+      return { value: JSON.parse(JSON.stringify(cached)) };
+    }
+    return { value: null, missing };
+  }
+}
+function readSettings() {
+  const r = readJsonSafe(SETTINGS_FILE, v => v && typeof v === "object" && !Array.isArray(v));
+  return r.value || {};
+}
 function writeSettings(settings) {
-  const tmp = SETTINGS_FILE + ".tmp";
-  fs.writeFileSync(tmp, JSON.stringify(settings, null, 2), { mode: 0o600 });
-  fs.renameSync(tmp, SETTINGS_FILE);
+  writeFileAtomic(SETTINGS_FILE, JSON.stringify(settings, null, 2));
+  lastGood.set(SETTINGS_FILE, JSON.parse(JSON.stringify(settings)));
 }
 let activeContainer = (() => {
   const saved = readSettings().tailscaleContainer;
@@ -78,19 +112,15 @@ function configFile() {
   return activeContainer === TS_CONTAINER ? CONFIG_FILE : path.join(CONFIG_DIR, `routes.${activeContainer}.json`);
 }
 function readConfig() {
-  try {
-    const parsed = JSON.parse(fs.readFileSync(configFile(), "utf8"));
-    return Array.isArray(parsed.routes) ? parsed : { routes: [] };
-  } catch {
-    if (activeContainer !== TS_CONTAINER) return { routes: [] };
-    return { routes: [{ name: "Vaultwarden", httpsPort: 8443, targetPort: 10380, enabled: true, managed: false }] };
-  }
+  const r = readJsonSafe(configFile(), v => v && Array.isArray(v.routes));
+  if (r.value) return r.value;
+  if (activeContainer !== TS_CONTAINER) return { routes: [] };
+  return { routes: [{ name: "Vaultwarden", httpsPort: 8443, targetPort: 10380, enabled: true, managed: false }] };
 }
 function writeConfig(config) {
   const file = configFile();
-  const tmp = file + ".tmp";
-  fs.writeFileSync(tmp, JSON.stringify(config, null, 2), { mode: 0o600 });
-  fs.renameSync(tmp, file);
+  writeFileAtomic(file, JSON.stringify(config, null, 2));
+  lastGood.set(file, JSON.parse(JSON.stringify(config)));
 }
 function safeEqual(a, b) {
   const aa = Buffer.from(String(a));
@@ -422,7 +452,7 @@ app.get("/api/settings", async (req, res) => {
       .map(c => ({ ...c, likely: /tailscale/i.test(`${c.name} ${c.image}`) }))
       .sort((a, b) => Number(b.likely) - Number(a.likely) || a.name.localeCompare(b.name));
     const tf = twoFactorConfig();
-    res.json({ ok: true, current: activeContainer, default: TS_CONTAINER, containers, funnelEnabled: funnelEnabled(), httpsOnly: { enabled: httpsOnlyEnabled(), overridden: httpsOnlyEnabled() && process.env.ALLOW_HTTP === "true", viaHttps: isHttps(req) }, twoFactor: { enabled: Boolean(tf), recoveryLeft: tf && Array.isArray(tf.recovery) ? tf.recovery.length : 0 } });
+    res.json({ ok: true, current: activeContainer, default: TS_CONTAINER, containers, funnelEnabled: funnelEnabled(), httpsOnly: { enabled: httpsOnlyEnabled(), overridden: httpsOnlyEnabled() && process.env.ALLOW_HTTP === "true", viaHttps: isHttps(req) }, twoFactor: { enabled: Boolean(tf), recoveryLeft: tf && Array.isArray(tf.recovery) ? tf.recovery.length : 0 }, storageProblem });
   } catch (e) { res.status(500).json({ error: `Could not read Docker containers: ${e.message}` }); }
 });
 app.post("/api/settings", async (req, res) => {
@@ -475,7 +505,7 @@ app.get("/api/status", async (_req, res) => {
       }
     }
     const usedPorts = new Set([...config.routes.map(r => Number(r.httpsPort)), ...live.listeners.map(l => l.httpsPort)]);
-    res.json({ ok: true, container: activeContainer, routes: routes.sort((a,b) => a.httpsPort-b.httpsPort), status: live.output, portRange: { min: PORT_MIN, max: PORT_MAX }, funnelPorts: funnelPorts(), funnelEnabled: funnelEnabled(), suggestedPort: findFreePort(usedPorts) });
+    res.json({ ok: true, container: activeContainer, routes: routes.sort((a,b) => a.httpsPort-b.httpsPort), status: live.output, portRange: { min: PORT_MIN, max: PORT_MAX }, funnelPorts: funnelPorts(), funnelEnabled: funnelEnabled(), suggestedPort: findFreePort(usedPorts), storageProblem });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
