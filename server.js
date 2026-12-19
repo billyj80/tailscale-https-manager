@@ -510,6 +510,18 @@ app.get("/api/status", async (_req, res) => {
         routes.push({ name: "Unmanaged route", httpsPort: listener.httpsPort, targetPort: null, enabled: true, managed: false, funnel: Boolean(listener.funnel), live: true, liveTarget: listener.target, url: routeUrl(listener.httpsPort) });
       }
     }
+    let portNames = new Map();
+    try {
+      for (const c of await docker.listContainers({ all: true })) {
+        const n = (c.Names || [""])[0].replace(/^\//, "");
+        if (n && n !== SELF_CONTAINER) for (const pp of (c.Ports || [])) if (Number(pp.PublicPort) > 0 && !portNames.has(Number(pp.PublicPort))) portNames.set(Number(pp.PublicPort), n);
+      }
+    } catch {}
+    for (const r of routes) {
+      if (r.managed || r.targetPort) continue;
+      const m = String(r.liveTarget || "").match(/^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\]):(\d+)/);
+      if (m) r.suggestedName = portNames.get(Number(m[1])) || "";
+    }
     const usedPorts = new Set([...config.routes.map(r => Number(r.httpsPort)), ...live.listeners.map(l => l.httpsPort)]);
     res.json({ ok: true, container: activeContainer, routes: sortByOrder(routes, config.order), status: live.output, portRange: { min: PORT_MIN, max: PORT_MAX }, funnelPorts: funnelPorts(), funnelEnabled: funnelEnabled(), suggestedPort: findFreePort(usedPorts), storageProblem });
   } catch (e) { res.status(500).json({ error: e.message }); }
@@ -543,6 +555,24 @@ app.post("/api/routes/order", (req, res) => {
     const order = [...new Set(raw.map(n => validatePort(n, "HTTPS port")))];
     const config = readConfig();
     config.order = order;
+    writeConfig(config);
+    res.json({ ok: true });
+  } catch (e) { res.status(400).json({ error: e.message }); }
+});
+// Saves a route that is already live in Tailscale Serve (shown as "Unmanaged") so it is managed here.
+app.post("/api/routes/:port/adopt", async (req, res) => {
+  try {
+    const port = validatePort(req.params.port, "HTTPS port");
+    const name = String(req.body.name || "").trim().slice(0, 60) || `Route ${port}`;
+    const live = await getLive();
+    const listener = live.listeners.find(x => x.httpsPort === port);
+    if (!listener) throw new Error("That route is not active in Tailscale");
+    const m = String(listener.target || "").match(/^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\]):(\d+)/);
+    if (!m) throw new Error("This route does not point to a port on this server, so it cannot be saved here");
+    const config = readConfig();
+    config.routes = config.routes.filter(r => !(Number(r.httpsPort) === port && r.managed === false && !r.targetPort));
+    if (config.routes.some(r => Number(r.httpsPort) === port)) throw new Error("That route is already managed here");
+    config.routes.push({ name, httpsPort: port, targetPort: validatePort(m[1], "Docker host port"), enabled: true, managed: true, funnel: Boolean(listener.funnel) });
     writeConfig(config);
     res.json({ ok: true });
   } catch (e) { res.status(400).json({ error: e.message }); }

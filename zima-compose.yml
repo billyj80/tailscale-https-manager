@@ -16,7 +16,7 @@ services:
       PORT_MAX: "10999"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-      - /DATA/AppData/tailscale-https-manager/data:/data
+      - /DATA/AppData/tailscale-https-manager-data:/data
 x-casaos:
   hostname: ""
   icon: https://raw.githubusercontent.com/billyj80/tailscale-https-manager/refs/heads/main/public/tailscale.svg

@@ -80,11 +80,11 @@ name: tailscale-https-manager
 | `PORT_MIN` / `PORT_MAX` | Allowed Tailscale HTTPS port range. |
 | `ALLOW_HTTP` | Optional. Set to `true` to ignore the **Block HTTP** setting (lock-out recovery). Leave it unset normally. |
 | `/var/run/docker.sock` | Gives the manager access to Docker. See the security note above. |
-| `./data:/data` | Persists `routes.json` and `settings.json`. On ZimaOS/CasaOS use an absolute path such as `/DATA/AppData/tailscale-https-manager/data:/data` so the folder is not lost when the app is reinstalled or updated. |
+| `./data:/data` | Persists `routes.json` and `settings.json`. On ZimaOS/CasaOS use an absolute path such as `/DATA/AppData/tailscale-https-manager-data:/data` so the folder is not lost when the app is updated. Keep it outside the app's own folder (`/DATA/AppData/tailscale-https-manager`), because uninstalling the app from ZimaOS can delete that folder together with your routes and settings. |
 
 ## Reordering routes
 
-Drag the grip handle on the left of a route (mouse or touch) to move it up or down. With the keyboard, focus the handle and press the Up or Down arrow key. The order is saved per Tailscale container in `./data/routes.json` (the `order` list). New routes appear at the bottom until you move them.
+Grab a route and drag it: the whole row lifts off the list like a window and follows your pointer, the other routes slide out of its way, and a dashed slot shows where it will land. Release to drop it, or press Esc to cancel. With a mouse you can grab the row anywhere except its buttons and links; on touch screens use the grip handle. With the keyboard, focus the handle and press the Up or Down arrow key. The order is saved per Tailscale container in `./data/routes.json` (the `order` list). New routes appear at the bottom until you move them.
 
 ## ARM and Synology
 
@@ -185,7 +185,7 @@ The manager does not run this command automatically. It detects the live listene
 - Repeated failed sign-ins (password or code) are temporarily blocked: 8 failures within 15 minutes.
 - New dependency: `qrcode` (installed automatically when the image is built).
 
-### v2.1
+### v3.0
 - This manager now appears in the **Select Docker application** list, so you can give it its own HTTPS port. It is marked "This manager" and cannot be made public with Funnel (the server refuses it).
 - Multi-architecture support: the image now builds for `linux/amd64`, `linux/arm64` and `linux/arm/v7`, so it runs on ARM Synology models. Added a GitHub Actions workflow that publishes the multi-arch image to ghcr.io, plus a `.dockerignore`.
 - **Settings → Block HTTP**: a switch that refuses plain HTTP and allows HTTPS only. It can only be turned on from an HTTPS page, so you cannot lock yourself out by accident. `ALLOW_HTTP=true` is the recovery override.
@@ -194,7 +194,15 @@ The manager does not run this command automatically. It detects the live listene
 - **Drag and drop reordering**: drag the grip handle on the left of a route (mouse or touch) to change the order of the HTTPS routes, or focus the handle and use the Up / Down arrow keys. The order is saved per Tailscale container and survives restarts. New routes appear at the bottom until you move them.
 - Fixed `ENOENT: no such file or directory, open '/data/settings.json.tmp'`. The `data` folder is now re-created before every save, and a failed save shows a clear message naming the file and folder.
 - Fixed **Block HTTP** switching itself off, and all routes showing as **Unmanaged**, when `settings.json` or `routes.json` went missing (for example the `./data` folder was deleted or not persisted). The manager now keeps the last known settings and routes in memory, so Block HTTP, two-factor authentication and saved routes stay in force, and it writes them back to disk. An orange warning banner explains the problem on the main screen.
-- `zima-compose.yml` now maps `/DATA/AppData/tailscale-https-manager/data:/data` (absolute path) so the data folder is not lost when the app is reinstalled or updated on ZimaOS / CasaOS.
+- **Manage** button on Unmanaged routes: saves a route that is already live in Tailscale so it is managed here again (name, enable/disable, reorder). The name box is pre-filled with the matching Docker app when one is found. Use it to rebuild the list after `routes.json` was lost, for example after reinstalling.
+- `zima-compose.yml` now maps `/DATA/AppData/tailscale-https-manager-data:/data` (absolute path) so the data folder sits outside the app's own folder and survives reinstalling the app on ZimaOS / CasaOS.
+- **Window-style drag and drop**: dragging a route now detaches the whole row from the list, like moving a window on Windows. The row follows the pointer freely (with a shadow and a slight lift), the other routes slide smoothly out of the way as you pass them, and a dashed slot shows where it will land. On release the row glides into place.
+- Grab a route **anywhere on the row** with the mouse (buttons and links still work as normal). On touch screens and with a pen, use the grip handle so scrolling is not affected.
+- Press **Esc** while dragging to cancel and put everything back.
+- The page scrolls automatically when you drag near the top or bottom edge of the window.
+- The automatic 15-second refresh no longer redraws the list while a drag is in progress.
+- Keyboard reordering (focus the handle, then Up / Down) is unchanged, and the saved order format is the same, so no data migration is needed.
+- To pick up the new interface after updating, rebuild the image: `docker compose up -d --build`. The ZimaOS compose file pulls `ghcr.io/billyj80/tailscale-https-manager:latest`, so pull the new image after the GitHub Action has published it.
 
 ## Two-factor authentication notes
 
