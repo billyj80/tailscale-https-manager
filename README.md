@@ -204,7 +204,7 @@ The manager does not run this command automatically. It detects the live listene
 - Keyboard reordering (focus the handle, then Up / Down) is unchanged, and the saved order format is the same, so no data migration is needed.
 - To pick up the new interface after updating, rebuild the image: `docker compose up -d --build`. The ZimaOS compose file pulls `ghcr.io/billyj80/tailscale-https-manager:latest`, so pull the new image after the GitHub Action has published it.
 
-### v3.0
+### v3.1
 - Mobile version layout fixes
 
 ## Two-factor authentication notes
