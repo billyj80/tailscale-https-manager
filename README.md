@@ -219,6 +219,10 @@ The manager does not run this command automatically. It detects the live listene
 **Settings**
 - Removed the extra gap above Support.
 
+### v3.3
+**Fixes**
+- The icon on the sign-in screen is no longer squashed.
+
 ## Two-factor authentication notes
 
 - The 2FA secret and hashed recovery codes are stored in `./data/settings.json` (file mode 600). Keep `./data` private.
