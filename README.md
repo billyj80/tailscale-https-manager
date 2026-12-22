@@ -207,6 +207,18 @@ The manager does not run this command automatically. It detects the live listene
 ### v3.1
 - Mobile version layout fixes
 
+### v3.2
+**Quicker sign-in**
+- A new **Remember username** switch in Settings, under **Sign-in screen**, fills in your username so you only type your password. The cursor starts in the password box.
+- It is off by default and applies only to the browser where you turn it on. The switch never saves your password.
+- The sign-in box no longer starts with `admin` filled in. Turn the switch on if you want your username filled in.
+
+**Show password**
+- A new eye button shows or hides your password on the sign-in screen and in the **Disable 2FA** form.
+
+**Settings**
+- Removed the extra gap above Support.
+
 ## Two-factor authentication notes
 
 - The 2FA secret and hashed recovery codes are stored in `./data/settings.json` (file mode 600). Keep `./data` private.
