@@ -14,6 +14,9 @@ Mounting `/var/run/docker.sock` gives this manager effectively root-level contro
 - Shows which routes are public (Funnel) or tailnet-only, and lets you switch them.
 - Enables/disables routes.
 - Removes routes.
+- Adds routes to Docker apps or to any other plain HTTP service on a host port.
+- Sorts routes by name (A–Z) or in your own order.
+- Backs up and imports routes.
 - Opens each application directly through its Tailscale HTTPS hostname and configured port.
 - Uses matching dark, rounded application selectors for consistent form styling.
 - Saves route names and target ports in `./data/routes.json`.
@@ -82,6 +85,21 @@ name: tailscale-https-manager
 | `/var/run/docker.sock` | Gives the manager access to Docker. See the security note above. |
 | `./data:/data` | Persists `routes.json` and `settings.json`. On ZimaOS/CasaOS use an absolute path such as `/DATA/AppData/tailscale-https-manager-data:/data` so the folder is not lost when the app is updated. Keep it outside the app's own folder (`/DATA/AppData/tailscale-https-manager`), because uninstalling the app from ZimaOS can delete that folder together with your routes and settings. |
 
+## Host ports that are not Docker apps
+
+In **Add application**, choose **Host port (not Docker)**, enter a name and the port (for example `80`, `81` or `82`), then pick an HTTPS port. The service must speak plain HTTP and answer on `127.0.0.1` on the server running Tailscale (with host networking).
+
+## Sorting routes
+
+Use the buttons beside **HTTPS routes**. **Name A–Z** sorts by name and turns dragging off. **Custom** shows your dragged order. The choice is remembered in your browser and does not change the saved order.
+
+## Backup and import
+
+- **Back up routes** downloads a JSON file with the selected Tailscale container's routes (name, ports, on/off state and custom order), including live routes that point to this server.
+- **Import routes** adds the missing routes from that file after you confirm. HTTPS ports already in use are skipped.
+- Imported routes are never made public. Click **Expose** again for routes that used Funnel.
+- Passwords, two-factor setup and settings are not included.
+
 ## Reordering routes
 
 Grab a route and drag it: the whole row lifts off the list like a window and follows your pointer, the other routes slide out of its way, and a dashed slot shows where it will land. Release to drop it, or press Esc to cancel. With a mouse you can grab the row anywhere except its buttons and links; on touch screens use the grip handle. With the keyboard, focus the handle and press the Up or Down arrow key. The order is saved per Tailscale container in `./data/routes.json` (the `order` list). New routes appear at the bottom until you move them.
@@ -116,7 +134,7 @@ Open **Settings → Block HTTP** and switch it on to allow HTTPS only. Requests 
 
 ## Port behaviour
 
-- Tailscale HTTPS ports are restricted to **8443–8999** (`PORT_MIN` / `PORT_MAX` in `docker-compose.yml`). The web form enforces this and the server rejects anything else, so no other port can be chosen when adding an application.
+- Tailscale HTTPS ports are limited to `PORT_MIN`–`PORT_MAX`. The supplied Compose files set **443–10999**; without these variables the range is **8443–8999**. The web form and the server both enforce it.
 - The HTTPS port field defaults to **8443**. If 8443 is already in use (by Tailscale Serve or a saved route, including disabled ones), the field defaults to the **next free port** in the allowed range instead. You can still type a different port within the range; if that one is taken, adding the route is rejected.
 - Enter the Docker **host-published** port as the target. Example: Vaultwarden host port `10380` proxies to its container port `80`; WebDAV host port `5005` proxies to whichever internal container port its own Docker mapping specifies.
 - Tailscale uses `127.0.0.1:HOST_PORT` as the backend because the Tailscale container uses host networking.
@@ -154,7 +172,7 @@ The manager does not run this command automatically. It detects the live listene
 
 - Routes are configured at the HTTPS root path `/`; path-based routing and TLS certificate management are not provided.
 - The app does not install, update, or replace Tailscale.
-- This first version uses Basic Authentication and a Docker socket mount. For a hardened deployment, replace the broad Docker socket access with a narrowly scoped host-side helper.
+- The manager relies on a Docker socket mount. For a hardened deployment, replace the broad Docker socket access with a narrowly scoped host-side helper.
 
 
 ### v1.0
@@ -222,6 +240,13 @@ The manager does not run this command automatically. It detects the live listene
 ### v3.3
 **Fixes**
 - The icon on the sign-in screen is no longer squashed.
+
+### v4.0
+- **Host port (not Docker)**: add HTTPS routes to services that are not Docker containers.
+- **Sorting**: Name A–Z or Custom, on the right of the HTTPS routes heading.
+- **Back up routes** and **Import routes**.
+- The port field and its error messages now say **Host port**.
+- To update, rebuild with `docker compose up -d --build`, or pull the new image once it is published.
 
 ## Two-factor authentication notes
 

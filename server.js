@@ -235,7 +235,9 @@ app.use((req, res, next) => {
   if (req.path.startsWith("/api/")) return res.json({ error: HTTP_BLOCKED_MSG, httpBlocked: true });
   res.set("Cache-Control", "no-store").type("html").send(HTTP_BLOCKED_PAGE);
 });
-app.use(express.json({ limit: "16kb" }));
+const smallJson = express.json({ limit: "16kb" });
+const backupJson = express.json({ limit: "256kb" });
+app.use((req, res, next) => (req.path === "/api/routes/import" ? backupJson : smallJson)(req, res, next));
 app.use(session({
   name: "tsmanager.sid",
   secret: SESSION_SECRET,
@@ -531,7 +533,7 @@ app.post("/api/routes", async (req, res) => {
   try {
     const name = String(req.body.name || "").trim().slice(0, 60);
     const httpsPort = validatePort(req.body.httpsPort, "HTTPS port");
-    const targetPort = validatePort(req.body.targetPort, "Docker host port");
+    const targetPort = validatePort(req.body.targetPort, "Host port");
     const funnel = req.body.funnel === true;
     if (!name) throw new Error("Application name is required");
     if (httpsPort < PORT_MIN || httpsPort > PORT_MAX) throw new Error(`HTTPS port must be between ${PORT_MIN} and ${PORT_MAX}`);
@@ -548,6 +550,77 @@ app.post("/api/routes", async (req, res) => {
     res.json({ ok: true });
   } catch (e) { res.status(400).json({ error: e.message }); }
 });
+// ---- Backup and import of routes -----------------------------------------
+const LOCAL_TARGET_RE = /^http:\/\/(?:127\.0\.0\.1|localhost|\[::1\]):(\d+)\/?$/;
+const localPort = target => Number(String(target || "").match(LOCAL_TARGET_RE)?.[1] || 0);
+
+app.get("/api/routes/export", async (_req, res) => {
+  try {
+    const config = readConfig();
+    const live = await getLive();
+    const listening = new Map(live.listeners.map(l => [l.httpsPort, l]));
+    // Skip entries that were never set up here and are not live (the built-in example route).
+    const routes = config.routes.map(safeRoute)
+      .filter(r => r.managed || listening.has(r.httpsPort))
+      .map(({ name, httpsPort, targetPort, enabled }) => ({ name, httpsPort, targetPort, enabled }));
+    // Routes created outside the manager are included when they point at this server.
+    for (const l of live.listeners) {
+      const targetPort = localPort(l.target);
+      if (targetPort && !routes.some(r => r.httpsPort === l.httpsPort)) routes.push({ name: `Route ${l.httpsPort}`, httpsPort: l.httpsPort, targetPort, enabled: true });
+    }
+    res.json({ app: "tailscale-https-manager", formatVersion: 1, exportedAt: new Date().toISOString(), container: activeContainer, routes, order: Array.isArray(config.order) ? config.order : [] });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// Adds the routes in a backup that are missing here. Existing routes are never changed or removed.
+// Imported routes are always tailnet-only: Funnel has to be switched on again by hand.
+app.post("/api/routes/import", async (req, res) => {
+  try {
+    const backup = req.body || {};
+    if (backup.app !== "tailscale-https-manager" || backup.formatVersion !== 1 || !Array.isArray(backup.routes)) throw new Error("This is not a route backup from this manager");
+    if (backup.routes.length > 500) throw new Error("The backup has too many routes");
+    const config = readConfig();
+    const live = await getLive();
+    const added = [], skipped = [], failed = [];
+    const baseOrder = sortByOrder(config.routes.map(safeRoute), config.order).map(r => r.httpsPort);
+    for (const item of backup.routes) {
+      let route;
+      try {
+        const httpsPort = validatePort(item?.httpsPort, "HTTPS port");
+        const targetPort = validatePort(item?.targetPort, "Host port");
+        if (httpsPort < PORT_MIN || httpsPort > PORT_MAX) throw new Error(`HTTPS port must be between ${PORT_MIN} and ${PORT_MAX}`);
+        const name = String(item.name || "").trim().slice(0, 60) || `Route ${httpsPort}`;
+        route = { name, httpsPort, targetPort, enabled: item.enabled !== false, managed: true, funnel: false };
+      } catch (e) { failed.push(`${String(item?.name || "Unnamed route").slice(0, 60)}: ${e.message}`); continue; }
+      const label = `${route.name} (${route.httpsPort})`;
+      const listener = live.listeners.find(l => l.httpsPort === route.httpsPort);
+      const saved = config.routes.find(r => Number(r.httpsPort) === route.httpsPort);
+      if (saved && (saved.managed !== false || listener)) { skipped.push(`${label}: HTTPS port already saved here`); continue; }
+      if (listener && localPort(listener.target) !== route.targetPort) { skipped.push(`${label}: HTTPS port already used by another Tailscale route`); continue; }
+      if (listener) { route.enabled = true; route.funnel = Boolean(listener.funnel); }
+      else if (route.enabled) {
+        try {
+          await execTailscale(["serve", "--bg", `--https=${route.httpsPort}`, `http://127.0.0.1:${route.targetPort}`]);
+          live.listeners.push({ httpsPort: route.httpsPort, target: `http://127.0.0.1:${route.targetPort}`, funnel: false });
+        } catch (e) {
+          route.enabled = false; // keep it, so it can be enabled later
+          failed.push(`${label}: saved as disabled. ${e.message}`);
+        }
+      }
+      config.routes = config.routes.filter(r => Number(r.httpsPort) !== route.httpsPort);
+      config.routes.push(route);
+      writeConfig(config);
+      added.push(route.httpsPort);
+    }
+    if (added.length) {
+      const imported = sortByOrder(backup.routes.map(r => ({ httpsPort: Number(r?.httpsPort) })), backup.order).map(r => r.httpsPort);
+      config.order = [...new Set([...baseOrder, ...imported.filter(p => added.includes(p))])];
+      writeConfig(config);
+    }
+    res.json({ ok: true, added: added.length, skipped, failed });
+  } catch (e) { res.status(400).json({ error: e.message }); }
+});
+
 app.post("/api/routes/order", (req, res) => {
   try {
     const raw = req.body.order;
@@ -572,7 +645,7 @@ app.post("/api/routes/:port/adopt", async (req, res) => {
     const config = readConfig();
     config.routes = config.routes.filter(r => !(Number(r.httpsPort) === port && r.managed === false && !r.targetPort));
     if (config.routes.some(r => Number(r.httpsPort) === port)) throw new Error("That route is already managed here");
-    config.routes.push({ name, httpsPort: port, targetPort: validatePort(m[1], "Docker host port"), enabled: true, managed: true, funnel: Boolean(listener.funnel) });
+    config.routes.push({ name, httpsPort: port, targetPort: validatePort(m[1], "Host port"), enabled: true, managed: true, funnel: Boolean(listener.funnel) });
     writeConfig(config);
     res.json({ ok: true });
   } catch (e) { res.status(400).json({ error: e.message }); }
@@ -596,7 +669,7 @@ app.post("/api/routes/:port/enable", async (req, res) => {
     if (!route) throw new Error("Route details are not saved; add it again to manage it here");
     const selfPorts = await selfHostPorts();
     const useFunnel = Boolean(route.funnel) && funnelPorts().includes(port) && !selfPorts.includes(Number(route.targetPort));
-    await execTailscale([useFunnel ? "funnel" : "serve", "--bg", `--https=${port}`, `http://127.0.0.1:${validatePort(route.targetPort, "Docker host port")}`]);
+    await execTailscale([useFunnel ? "funnel" : "serve", "--bg", `--https=${port}`, `http://127.0.0.1:${validatePort(route.targetPort, "Host port")}`]);
     route.enabled = true;
     writeConfig(config);
     res.json({ ok: true });
@@ -613,7 +686,7 @@ app.post("/api/routes/:port/funnel", async (req, res) => {
     if (!listener) throw new Error("That route is not active; enable it first");
     const config = readConfig();
     const route = config.routes.find(r => Number(r.httpsPort) === port);
-    const target = route && route.targetPort ? `http://127.0.0.1:${validatePort(route.targetPort, "Docker host port")}` : listener.target;
+    const target = route && route.targetPort ? `http://127.0.0.1:${validatePort(route.targetPort, "Host port")}` : listener.target;
     if (!target || !/^https?:\/\//.test(target)) throw new Error("Could not determine this route's target");
     if (enable && (await selfHostPorts()).includes(Number(new URL(target).port))) throw new Error(SELF_FUNNEL_MSG);
     if (enable) {
