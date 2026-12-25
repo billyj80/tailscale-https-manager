@@ -97,6 +97,11 @@ Use the buttons beside **HTTPS routes**. **Name A–Z** sorts by name and turns 
 
 Use the button on the right of **Add application** to hide it, together with the raw Tailscale Serve status panel below it, and widen the route list. The **+** button next to the Tailscale status brings it back. The choice is remembered in your browser.
 
+## Route list and status layout
+
+- When the **Add application** panel is hidden, each route shows its name and address on one line, with **Managed here** or **Unmanaged** below.
+- **View raw Tailscale Serve status** is in its own panel under **Add application**. Each entry shows the address, the access type such as `(tailnet only)`, and the proxy target on separate lines.
+
 ## Backup and import
 
 Both buttons are in **Settings** (gear button).
@@ -250,10 +255,16 @@ The manager does not run this command automatically. It detects the live listene
 ### v4.0
 - **Host port (not Docker)**: add HTTPS routes to services that are not Docker containers.
 - **Sorting**: Name A–Z or Custom, on the right of the HTTPS routes heading.
-- **Back up routes** and **Import routes** in Settings.
-- The **Add application** panel can be hidden and reopened with the **+** button; it is sucked into the button and pours back out.
+- **Back up routes** and **Import routes**.
 - The port field and its error messages now say **Host port**.
 - To update, rebuild with `docker compose up -d --build`, or pull the new image once it is published.
+
+### v4.3
+- **Hide Add application**: a button on the panel hides it, and the **+** button next to the Tailscale status brings it back. The choice is remembered in your browser.
+- Minimise animation in the style of Windows 11: the panel shrinks and fades into the **+** button, and grows back. It is skipped when reduced motion is set.
+- **Back up routes** and **Import routes** moved into **Settings**.
+- The raw Tailscale Serve status moved to its own panel, which hides with **Add application**, and now uses three lines per entry.
+- The widened route list shows name and address on one line.
 
 ## Two-factor authentication notes
 
