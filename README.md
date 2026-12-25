@@ -93,7 +93,13 @@ In **Add application**, choose **Host port (not Docker)**, enter a name and the 
 
 Use the buttons beside **HTTPS routes**. **Name A–Z** sorts by name and turns dragging off. **Custom** shows your dragged order. The choice is remembered in your browser and does not change the saved order.
 
+## Hiding the Add application panel
+
+Use the button on the right of **Add application** to hide the panel and widen the route list. The **+** button next to the Tailscale status brings it back. The choice is remembered in your browser.
+
 ## Backup and import
+
+Both buttons are in **Settings** (gear button).
 
 - **Back up routes** downloads a JSON file with the selected Tailscale container's routes (name, ports, on/off state and custom order), including live routes that point to this server.
 - **Import routes** adds the missing routes from that file after you confirm. HTTPS ports already in use are skipped.
@@ -244,7 +250,8 @@ The manager does not run this command automatically. It detects the live listene
 ### v4.0
 - **Host port (not Docker)**: add HTTPS routes to services that are not Docker containers.
 - **Sorting**: Name A–Z or Custom, on the right of the HTTPS routes heading.
-- **Back up routes** and **Import routes**.
+- **Back up routes** and **Import routes** in Settings.
+- The **Add application** panel can be hidden and reopened with the **+** button, with an animation.
 - The port field and its error messages now say **Host port**.
 - To update, rebuild with `docker compose up -d --build`, or pull the new image once it is published.
 
