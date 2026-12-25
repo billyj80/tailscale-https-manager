@@ -24,13 +24,13 @@ h1{font-size:23px;letter-spacing:-.5px;margin:0}.sub{color:var(--muted);margin-t
 .connection-pill.checking{color:#c3d5e8;border-color:#3c6a87;background:linear-gradient(180deg,#1a3448,#15283a)}
 .connection-pill.checking::before{background:#35b8ed;box-shadow:0 0 0 4px #35b8ed24,0 0 12px #35b8ed88}
 .grid{display:grid;grid-template-columns:1.55fr 1fr;gap:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:21px;min-width:0}
-.panel h2{font-size:16px;margin:0 0 17px}.routes{display:grid;gap:10px}.route{display:grid;grid-template-columns:minmax(0,1fr) 104px 88px auto;align-items:center;gap:14px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+.panel h2{font-size:16px;margin:0 0 17px}.backupbar{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}.routes-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 17px}.routes-head h2{margin:0}.sortbar{display:flex;gap:2px;margin-left:auto;padding:3px;border:1px solid var(--line);border-radius:10px}.sortbar button{border:0;border-radius:7px;padding:6px 11px;background:transparent;color:var(--muted);font:inherit;font-size:12px;cursor:pointer}.sortbar button[aria-pressed="true"]{background:var(--blue);color:#07151e;font-weight:700}#routes.by-name .drag{visibility:hidden}#routes.by-name>.route{cursor:default}.routes{display:grid;gap:10px}.route{display:grid;grid-template-columns:minmax(0,1fr) 104px 88px auto;align-items:center;gap:14px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px 14px}
 .name{font-weight:650}.meta{color:var(--muted);font-size:12px;margin-top:3px}.port{font-variant-numeric:tabular-nums;font-weight:650;text-align:right}.port small{display:block;color:var(--muted);font-weight:400;font-size:11px}
 .route>div{align-self:center;min-width:0}.route .name,.route .meta{line-height:1.35}.route .port{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.35}.route .status{display:inline-flex;align-items:center;justify-content:center;align-self:center;min-height:22px;line-height:1.2}.status{font-size:11px;border-radius:20px;padding:4px 9px;background:#183c31;color:#66e0ad;white-space:nowrap}.status.off{background:#3b3030;color:#f39a9a}.status.unknown{background:#3b3526;color:#e8c77d}.status.public{background:#4a3410;color:#ffc778;margin-left:8px;vertical-align:middle}
 .actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:5.35px;min-height:29.1px}.actions .pill{display:inline-flex;align-items:center;justify-content:center;min-height:29.1px;line-height:1.2}.actions .btn{min-height:29.1px;padding:7.65px 11.475px;font-size:11.475px;border-radius:8.4px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}.actions.unmanaged-actions{min-height:29.1px;gap:5.35px}.actions.unmanaged-actions .btn{min-height:29.1px;padding:7.65px 11.475px;font-size:11.475px;border-radius:8.4px}.actions.unmanaged-actions .btn.unmanaged{min-height:29.1px;padding:7.65px 11.475px;font-size:11.475px;border-radius:8.4px}.btn.unmanaged,.btn.unmanaged:disabled{border-color:#87434d;border-radius:8.4px;padding:7.65px 11.475px;min-height:29.1px;font-size:11.475px;background:linear-gradient(180deg,#59323c,#402630);color:#ffc0c5;box-shadow:none;cursor:default;opacity:1;pointer-events:none}.btn.unmanaged:hover,.btn.unmanaged:active,.btn.unmanaged:focus{filter:none;transform:none;box-shadow:none;outline:none}.btn{appearance:none;-webkit-appearance:none;border:1px solid #48c8f5;border-radius:11px;padding:10px 15px;font:inherit;font-weight:750;letter-spacing:.01em;cursor:pointer;background:linear-gradient(180deg,#42c4f2,#27aee4);color:#071a28;box-shadow:0 5px 16px #22b8ed20,inset 0 1px #ffffff55;transition:filter .16s,transform .16s,box-shadow .16s}.btn:hover:not(:disabled){filter:brightness(1.08);box-shadow:0 7px 20px #22b8ed35,inset 0 1px #ffffff66}.btn:active:not(:disabled){transform:translateY(1px)}.btn:focus-visible{outline:2px solid #8be0ff;outline-offset:3px}.btn.secondary{border-color:#435b75;background:linear-gradient(180deg,#30445c,#22354a);color:#e8f1fb;box-shadow:inset 0 1px #ffffff0a}.btn.danger{border-color:#87434d;background:linear-gradient(180deg,#59323c,#402630);color:#ffc0c5;box-shadow:inset 0 1px #ffffff0a}.btn:disabled{opacity:.5;cursor:not-allowed}.logout-pill{display:none;align-items:center;justify-content:center;min-height:39px;padding:9px 17px;border:1px solid #43566d;border-radius:999px;background:linear-gradient(180deg,#26364a,#1b293a);color:#e1eaf5;font-size:13px;font-weight:700;letter-spacing:.01em;box-shadow:inset 0 1px #ffffff0a;transition:.18s}.logout-pill:hover{border-color:#6b829d;background:linear-gradient(180deg,#30445c,#22354a)}.logout-pill:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 form{display:grid;gap:12px}label{display:grid;gap:6px;color:var(--muted);font-size:12px}input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#111a27;color:var(--text);font:inherit;font-size:14px;outline:none}input:focus,select:focus{border-color:var(--blue)}\nselect{display:block;appearance:none!important;-webkit-appearance:none!important;width:100%;min-width:0;height:44px;min-height:44px;padding:0 44px 0 14px;border:1px solid #34445b;border-radius:11px;background-color:#111a27!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%239aa9bc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;color:var(--text)!important;font:inherit;font-size:14px;outline:none;cursor:pointer;transition:border-color .18s,box-shadow .18s,background-color .18s;color-scheme:dark}select:hover:not(:disabled){border-color:#526985;background-color:#152235!important}select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #35b8ed26}select:disabled{opacity:.55;cursor:not-allowed}select option{background-color:#192638!important;color:#edf3fb!important;padding:10px}select optgroup{background:#192638;color:#9fb4ca;font-weight:700}select:invalid{color:#9aa9bc}select::-ms-expand{display:none}
 .picker-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:44px;min-height:44px;padding:0 14px;border:1px solid #34445b;border-radius:11px;background:#111a27;color:var(--text);font:inherit;font-size:14px;text-align:left;cursor:pointer;transition:border-color .18s,box-shadow .18s}
-.picker-trigger:hover{border-color:#526985}.picker-trigger:focus-visible{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #35b8ed26}.picker-trigger .placeholder{color:#9aa9bc}.picker-trigger .chevron{width:10px;height:10px;border-right:2px solid #9aa9bc;border-bottom:2px solid #9aa9bc;transform:rotate(45deg);margin:-5px 3px 0 0;flex:0 0 10px}
+.picker-trigger[hidden]{display:none}.picker-trigger:hover{border-color:#526985}.picker-trigger:focus-visible{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #35b8ed26}.picker-trigger .placeholder{color:#9aa9bc}.picker-trigger .chevron{width:10px;height:10px;border-right:2px solid #9aa9bc;border-bottom:2px solid #9aa9bc;transform:rotate(45deg);margin:-5px 3px 0 0;flex:0 0 10px}
 .picker-veil{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(5,10,18,.78);backdrop-filter:blur(7px)}.picker-veil.show{display:flex}.picker-box{width:min(820px,100%);max-height:min(78vh,680px);display:flex;flex-direction:column;overflow:hidden;background:#192638;border:1px solid #34465d;border-radius:16px;box-shadow:0 24px 80px #000a}.picker-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px;border-bottom:1px solid #34445b}.picker-head h3{margin:0;font-size:16px}.picker-close{width:34px;height:34px;border:1px solid #43566d;border-radius:9px;background:#111a27;color:#dce7f4;font-size:20px;cursor:pointer}.picker-list{overflow-y:auto;overscroll-behavior:contain;padding:9px;display:grid;gap:6px}.picker-option{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 13px;border:1px solid #34445b;border-radius:10px;background:#111a27;color:var(--text);font:inherit;text-align:left;cursor:pointer}.picker-option:hover:not(:disabled),.picker-option:focus-visible{border-color:#35b8ed;background:#183247;outline:none}.picker-option:disabled{opacity:.45;cursor:not-allowed}.picker-option small{display:block;color:var(--muted);font-size:11px;margin-top:2px}.picker-empty{padding:18px;color:var(--muted);text-align:center}.logout-pill.icon-only{width:39px;padding:0}.picker-option>span:first-child{min-width:0;overflow-wrap:anywhere}.picker-option>span:last-child{flex:0 0 auto;white-space:nowrap}
 
 /* Checkbox, styled like the radio controls */
@@ -164,19 +164,21 @@ body.drag-active,body.drag-active *{cursor:grabbing!important;user-select:none!i
 <header class="top"><div class="brand"><div class="logo"><img src="/tailscale.svg" alt="" aria-hidden="true"></div><div><h1>Tailscale HTTPS Manager</h1><div class="sub">Manage HTTPS entry points to your Docker applications</div></div></div><div style="display:flex;align-items:center;gap:10px"><div class="connection-pill checking" id="connection" role="status" aria-live="polite">Connecting to Tailscale…</div><button class="logout-pill" id="logoutBtn" type="button">Log out</button><button class="logout-pill icon-only" id="settingsBtn" type="button" aria-haspopup="dialog" aria-controls="settingsVeil" aria-label="Settings" title="Settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></header>
 <div class="grid">
 <div class="notice" id="storageWarn" hidden style="background:#3a2a18;border-color:#7a5320;color:#f2d3a0"></div>
-<section class="panel"><h2>HTTPS routes</h2><div class="routes" id="routes"><div class="empty">Loading routes…</div></div>
+<section class="panel"><div class="routes-head"><h2>HTTPS routes</h2><div class="sortbar" role="group" aria-label="Sort routes"><button type="button" data-sort="name">Name A–Z</button><button type="button" data-sort="custom">Custom</button></div></div><div class="routes" id="routes"><div class="empty">Loading routes…</div></div>
+<div class="backupbar"><button class="btn secondary" type="button" id="backupBtn">Back up routes</button><button class="btn secondary" type="button" id="importBtn">Import routes</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
 <div class="statusbox"><details><summary>View raw Tailscale Serve status</summary><pre id="raw">Loading…</pre></details></div>
 </section>
 <section class="panel"><h2>Add application</h2>
 <form id="addForm">
-<label>Select Docker application
+<label>Select application
 <input type="hidden" id="dockerApp" name="dockerApp" value="">
-<button class="picker-trigger" id="dockerAppPicker" type="button" aria-haspopup="dialog" aria-controls="pickerVeil"><span class="placeholder" id="dockerAppLabel">Choose a Docker application…</span><span class="chevron" aria-hidden="true"></span></button>
+<button class="picker-trigger" id="dockerAppPicker" type="button" aria-haspopup="dialog" aria-controls="pickerVeil"><span class="placeholder" id="dockerAppLabel">Choose an application or host port…</span><span class="chevron" aria-hidden="true"></span></button>
 </label>
 <label>Application name<input name="name" placeholder="e.g. WebDAV" maxlength="60" required></label>
-<label>Docker host port
+<label>Host port
 <input type="hidden" name="targetPort" id="targetPort" value="">
 <button class="picker-trigger" id="targetPortPicker" type="button" aria-haspopup="dialog" aria-controls="pickerVeil" disabled><span class="placeholder" id="targetPortLabel">Select an application first</span><span class="chevron" aria-hidden="true"></span></button>
+<input id="customPort" type="number" inputmode="numeric" min="1" max="65535" step="1" placeholder="e.g. 80" aria-label="Host port" hidden>
 </label>
 <label>Tailscale HTTPS port<input name="httpsPort" type="number" inputmode="numeric" step="1" min="8443" max="8999" value="8443" placeholder="8443" required><span class="hint" id="portHint" style="margin:0">Allowed ports: 8443–8999</span></label>
 <label class="radio-option" for="funnelBox"><input type="checkbox" id="funnelBox" name="funnel" disabled><span>Expose with Tailscale Funnel<small id="funnelHint" style="display:block;color:var(--muted);font-size:11px;margin-top:2px">Checking Funnel availability…</small></span></label>
@@ -230,6 +232,18 @@ const $=s=>document.querySelector(s);
 let signingOut=false;
 let funnelPorts=[];
 let portDirty=false;
+const SORT_KEY='tsmanager.routeSort';
+let sortMode=(()=>{try{return localStorage.getItem(SORT_KEY)==='name'?'name':'custom'}catch{return 'custom'}})();
+function showSortMode(){
+  document.querySelectorAll('[data-sort]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sort===sortMode)));
+  document.querySelector('#routes').classList.toggle('by-name',sortMode==='name');
+}
+document.querySelectorAll('[data-sort]').forEach(b=>b.addEventListener('click',()=>{
+  sortMode=b.dataset.sort;
+  try{localStorage.setItem(SORT_KEY,sortMode)}catch{}
+  showSortMode();refresh();
+}));
+showSortMode();
 let funnelOn=true;
 function showLogin(message=""){ resetLoginSteps(); for(const id of ['#settingsVeil','#pickerVeil']){const v=$(id);if(v){v.classList.remove('show');v.setAttribute('aria-hidden','true')}} $('#loginveil').classList.add('show'); $('#logoutBtn').style.display='none'; $('#settingsBtn').style.display='none'; if(message) $('#loginerr').textContent=message; setReveal($('#loginForm .eye'),false); focusLogin(); }
 function hideLogin(){ $('#loginveil').classList.remove('show'); $('#logoutBtn').style.display='inline-flex'; $('#settingsBtn').style.display='inline-flex'; $('#loginerr').textContent=''; }
@@ -542,7 +556,7 @@ async function act(port,action){
 }
 function setConnection(state,message){const el=$('#connection');el.className='connection-pill '+state;el.textContent=message;}
 function render(data){{const w=$('#storageWarn');if(w){w.hidden=!data.storageProblem;w.textContent=data.storageProblem?'Storage problem: '+data.storageProblem+' The manager is using its last known settings and routes and tried to save them again. Check the ./data folder in your Compose file points to a folder that exists.':''}}funnelPorts=data.funnelPorts||[];funnelOn=data.funnelEnabled!==false;applyPortRange(data.portRange);applySuggestedPort(data.suggestedPort);syncFunnelBox();setConnection('connected','Tailscale connected'+(data.container?' · '+data.container:''));$('#raw').textContent=data.status||'No status output';window._routes=data.routes;const root=$('#routes');if(!data.routes.length){root.innerHTML='<div class="empty">No HTTPS routes found.</div>';return}
-root.innerHTML=data.routes.map(r=>{const live=r.live;const state=live?'<span class="status">Active</span>':(r.enabled?'<span class="status off">Not running</span>':'<span class="status off">Disabled</span>');const detail=r.targetPort?`127.0.0.1:${r.targetPort}`:(r.liveTarget||'Target not recorded');const openLink=r.url?`<a class="btn secondary" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(r.name)} in Tailscale">Open</a>`:'';const canFunnel=live&&(r.funnel||funnelPorts.includes(r.httpsPort));const funnelBtn=canFunnel?(r.funnel?`<button class="btn secondary" onclick="toggleFunnel(${r.httpsPort},false)">Make private</button>`:`<button class="btn secondary" onclick="toggleFunnel(${r.httpsPort},true)">Expose</button>`):'';const buttons=r.managed?`<div class="actions">${funnelBtn}${live?`<button class="btn secondary" onclick="act(${r.httpsPort},'disable')">Disable</button>`:`<button class="btn secondary" onclick="act(${r.httpsPort},'enable')">Enable</button>`}${openLink}<button class="btn danger icon-btn" title="Remove route" aria-label="Remove route on port ${r.httpsPort}" onclick="act(${r.httpsPort},'delete')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></div>`:`<div class="actions unmanaged-actions">${r.liveTarget&&/^https?:\/\/(127\.0\.0\.1|localhost|\[::1\]):\d+/.test(r.liveTarget)?`<button class="btn secondary" onclick="adopt(${r.httpsPort})">Manage</button>`:''}${funnelBtn}${openLink}<button class="btn danger icon-btn" title="Remove route" aria-label="Remove route on port ${r.httpsPort}" onclick="act(${r.httpsPort},'delete')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></div>`;return `<article class="route" data-port="${r.httpsPort}"><button type="button" class="drag" title="Drag to reorder" aria-label="Reorder ${esc(r.name)}: drag, or use the up and down arrow keys"><svg width="14" height="18" viewBox="0 0 14 18" fill="currentColor" aria-hidden="true"><circle cx="4" cy="3" r="1.6"/><circle cx="10" cy="3" r="1.6"/><circle cx="4" cy="9" r="1.6"/><circle cx="10" cy="9" r="1.6"/><circle cx="4" cy="15" r="1.6"/><circle cx="10" cy="15" r="1.6"/></svg></button><div class="rinfo"><div class="rline rname">${esc(r.name)}${r.funnel?' <span class="status public" title="Reachable from the public internet">Public</span>':''}</div><div class="rline">${esc(detail)}</div><div class="rline">${r.managed?'Managed here':'Unmanaged'}</div></div><div class="pstat"><div class="port">${r.httpsPort}<small>HTTPS port</small></div><div class="pstate">${state}</div></div>${buttons}</article>`}).join('')}
+root.innerHTML=(sortMode==='name'?[...data.routes].sort((a,b)=>String(a.name).localeCompare(String(b.name),undefined,{numeric:true,sensitivity:'base'})||a.httpsPort-b.httpsPort):data.routes).map(r=>{const live=r.live;const state=live?'<span class="status">Active</span>':(r.enabled?'<span class="status off">Not running</span>':'<span class="status off">Disabled</span>');const detail=r.targetPort?`127.0.0.1:${r.targetPort}`:(r.liveTarget||'Target not recorded');const openLink=r.url?`<a class="btn secondary" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(r.name)} in Tailscale">Open</a>`:'';const canFunnel=live&&(r.funnel||funnelPorts.includes(r.httpsPort));const funnelBtn=canFunnel?(r.funnel?`<button class="btn secondary" onclick="toggleFunnel(${r.httpsPort},false)">Make private</button>`:`<button class="btn secondary" onclick="toggleFunnel(${r.httpsPort},true)">Expose</button>`):'';const buttons=r.managed?`<div class="actions">${funnelBtn}${live?`<button class="btn secondary" onclick="act(${r.httpsPort},'disable')">Disable</button>`:`<button class="btn secondary" onclick="act(${r.httpsPort},'enable')">Enable</button>`}${openLink}<button class="btn danger icon-btn" title="Remove route" aria-label="Remove route on port ${r.httpsPort}" onclick="act(${r.httpsPort},'delete')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></div>`:`<div class="actions unmanaged-actions">${r.liveTarget&&/^https?:\/\/(127\.0\.0\.1|localhost|\[::1\]):\d+/.test(r.liveTarget)?`<button class="btn secondary" onclick="adopt(${r.httpsPort})">Manage</button>`:''}${funnelBtn}${openLink}<button class="btn danger icon-btn" title="Remove route" aria-label="Remove route on port ${r.httpsPort}" onclick="act(${r.httpsPort},'delete')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></div>`;return `<article class="route" data-port="${r.httpsPort}"><button type="button" class="drag" title="Drag to reorder" aria-label="Reorder ${esc(r.name)}: drag, or use the up and down arrow keys"><svg width="14" height="18" viewBox="0 0 14 18" fill="currentColor" aria-hidden="true"><circle cx="4" cy="3" r="1.6"/><circle cx="10" cy="3" r="1.6"/><circle cx="4" cy="9" r="1.6"/><circle cx="10" cy="9" r="1.6"/><circle cx="4" cy="15" r="1.6"/><circle cx="10" cy="15" r="1.6"/></svg></button><div class="rinfo"><div class="rline rname">${esc(r.name)}${r.funnel?' <span class="status public" title="Reachable from the public internet">Public</span>':''}</div><div class="rline">${esc(detail)}</div><div class="rline">${r.managed?'Managed here':'Unmanaged'}</div></div><div class="pstat"><div class="port">${r.httpsPort}<small>HTTPS port</small></div><div class="pstate">${state}</div></div>${buttons}</article>`}).join('')}
 async function refresh(){try{const data=await api('/api/status');if(!dragging)render(data)}catch(e){setConnection('failed','Tailscale connection failed');$('#routes').innerHTML=`<div class="empty">${esc(e.message)}</div>`;$('#raw').textContent=e.message}}
 function applySuggestedPort(p){
   // Default to the first free port (8443 when available) unless the user typed their own value.
@@ -580,9 +594,9 @@ let pickerMode='app';
 function openPicker(mode){
   pickerMode=mode;
   const veil=$('#pickerVeil'),list=$('#pickerList');
-  $('#pickerTitle').textContent=mode==='app'?'Select Docker application':(mode==='ts'?'Select Tailscale container':'Select Docker host port');$('#pickerError').textContent='';
+  $('#pickerTitle').textContent=mode==='app'?'Select application':(mode==='ts'?'Select Tailscale container':'Select Docker host port');$('#pickerError').textContent='';
   if(mode==='app'){
-    list.innerHTML=dockerApps.length?dockerApps.map((a,i)=>{const ports=a.ports||[];const sub=(a.self?'This manager · ':'')+(ports.length?`${a.state} · ${ports.length} published port${ports.length===1?'':'s'}`:`${a.state} · no published ports`);return `<button type="button" class="picker-option" data-app-index="${i}" ${ports.length?'':'disabled'}><span>${esc(a.name)}<small>${esc(sub)}</small></span><span aria-hidden="true">›</span></button>`}).join(''):'<div class="picker-empty">No Docker applications found.</div>';
+    list.innerHTML='<button type="button" class="picker-option" data-custom="1"><span>Host port (not Docker)<small>Any web service on this server, such as port 80</small></span><span aria-hidden="true">›</span></button>'+(dockerApps.length?dockerApps.map((a,i)=>{const ports=a.ports||[];const sub=(a.self?'This manager · ':'')+(ports.length?`${a.state} · ${ports.length} published port${ports.length===1?'':'s'}`:`${a.state} · no published ports`);return `<button type="button" class="picker-option" data-app-index="${i}" ${ports.length?'':'disabled'}><span>${esc(a.name)}<small>${esc(sub)}</small></span><span aria-hidden="true">›</span></button>`}).join(''):'<div class="picker-empty">No Docker applications found.</div>');
   }else if(mode==='port'){
     const app=dockerApps[Number($('#dockerApp').value)];
     const ports=app?.ports||[];
@@ -628,10 +642,18 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#pickerVeil').cl
 $('#pickerList').addEventListener('click',e=>{
   const tsButton=e.target.closest('[data-ts-name]');
   if(tsButton){chooseTsContainer(tsButton.dataset.tsName);return;}
+  if(e.target.closest('[data-custom]')){
+    resetTarget();
+    $('#dockerApp').value='custom';$('#dockerAppLabel').textContent='Host port (not Docker)';$('#dockerAppLabel').classList.remove('placeholder');
+    $('#addForm [name="name"]').value='';
+    $('#targetPortPicker').hidden=true;$('#customPort').hidden=false;
+    closePicker();$('#addForm [name="name"]').focus();return;
+  }
   const appButton=e.target.closest('[data-app-index]');
   if(appButton){
     const index=Number(appButton.dataset.appIndex),app=dockerApps[index];
     if(!app)return;
+    resetTarget();
     $('#dockerApp').value=String(index);$('#dockerAppLabel').textContent=app.name;$('#dockerAppLabel').classList.remove('placeholder');
     $('#addForm [name="name"]').value=app.name;
     $('#targetPort').value='';$('#targetPortLabel').textContent='Choose a Docker host port…';$('#targetPortLabel').classList.add('placeholder');$('#targetPortPicker').disabled=false;
@@ -644,10 +666,16 @@ $('#pickerList').addEventListener('click',e=>{
     $('#targetPort').value=String(port.hostPort);$('#targetPortLabel').textContent=`${port.hostPort} → container ${port.containerPort}/${port.protocol}`;$('#targetPortLabel').classList.remove('placeholder');closePicker();
   }
 });
+function resetTarget(){
+  $('#targetPort').value='';$('#customPort').value='';$('#customPort').hidden=true;
+  $('#targetPortPicker').hidden=false;$('#targetPortPicker').disabled=true;
+  $('#targetPortLabel').textContent='Select an application first';$('#targetPortLabel').classList.add('placeholder');
+}
+$('#customPort').addEventListener('input',e=>{$('#targetPort').value=e.target.value});
 async function loadDockerApps(){
   try{
     const data=await api('/api/docker-apps');dockerApps=data.apps||[];
-    $('#dockerAppLabel').textContent='Choose a Docker application…';$('#dockerAppLabel').classList.add('placeholder');
+    $('#dockerApp').value='';$('#dockerAppLabel').textContent='Choose an application or host port…';$('#dockerAppLabel').classList.add('placeholder');resetTarget();
   }catch(err){$('#dockerAppLabel').textContent='Could not load Docker applications';console.error(err)}
 }
 $('#addForm').addEventListener('submit',async e=>{e.preventDefault();$('#error').textContent='';const f=new FormData(e.currentTarget);const body=Object.fromEntries(f.entries());body.httpsPort=Number(body.httpsPort);body.targetPort=Number(body.targetPort);body.funnel=$('#funnelBox').checked;
@@ -659,14 +687,39 @@ $('#addForm').addEventListener('submit',async e=>{e.preventDefault();$('#error')
   portDirty=false;
   await refresh();
   await loadDockerApps();
-  $('#dockerApp').value='';$('#dockerAppLabel').textContent='Choose a Docker application…';$('#dockerAppLabel').classList.add('placeholder');
-  $('#targetPort').value='';$('#targetPortLabel').textContent='Select an application first';$('#targetPortLabel').classList.add('placeholder');$('#targetPortPicker').disabled=true;
+  $('#dockerApp').value='';$('#dockerAppLabel').textContent='Choose an application or host port…';$('#dockerAppLabel').classList.add('placeholder');
+  resetTarget();
   syncFunnelBox();
 }catch(err){$('#error').innerHTML=linkify(err.message);await showAlert(err.message,{title:'Could not add route'})}
 finally{$('#addForm button[type="submit"]').disabled=false}});
 // ---- Drag and drop reordering of the route list ----
 // The whole row lifts off the list like a window: it follows the pointer freely while the
 // other rows slide out of its way and a dashed slot shows where it will land.
+$('#backupBtn').addEventListener('click',async()=>{
+  try{
+    const data=await api('/api/routes/export');
+    const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+    const a=document.createElement('a');a.href=url;a.download=`tailscale-routes-${data.exportedAt.slice(0,10)}.json`;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }catch(err){await showAlert(err.message,{title:'Could not back up routes'})}
+});
+$('#importBtn').addEventListener('click',()=>$('#importFile').click());
+$('#importFile').addEventListener('change',async e=>{
+  const file=e.target.files[0];e.target.value='';
+  if(!file)return;
+  try{
+    if(file.size>256*1024)throw new Error('That file is too large to be a route backup.');
+    let data;try{data=JSON.parse(await file.text())}catch{throw new Error('That file is not valid JSON.')}
+    if(!Array.isArray(data?.routes))throw new Error('That file is not a route backup.');
+    const list=data.routes.slice(0,10).map(r=>`${r?.name} : ${r?.httpsPort} → ${r?.targetPort}`).join('\n')+(data.routes.length>10?`\n…and ${data.routes.length-10} more`:'');
+    if(!await askConfirm(`Import ${data.routes.length} route(s)?\n\n${list}\n\nExisting routes are kept. Imported routes are not made public.`,{title:'Import routes',confirmText:'Import',tone:'warn'}))return;
+    $('#importBtn').disabled=true;
+    const r=await api('/api/routes/import',{method:'POST',body:JSON.stringify(data)});
+    await refresh();
+    await showAlert([`Added ${r.added} route(s).`,...r.skipped.map(x=>'Skipped '+x),...r.failed.map(x=>'Problem: '+x)].join('\n'),{title:'Import finished',tone:'warn'});
+  }catch(err){await showAlert(err.message,{title:'Could not import routes'})}
+  finally{$('#importBtn').disabled=false}
+});
 let dragging=null,dragPending=null;
 async function saveOrder(){
   const order=[...document.querySelectorAll('#routes .route')].map(el=>Number(el.dataset.port));
@@ -758,7 +811,7 @@ function dragUp(e){
 function dragCancel(){dragFinish(true)}
 function dragKey(e){if(e.key==='Escape'&&dragging){e.preventDefault();e.stopPropagation();dragFinish(true)}}
 document.addEventListener('pointerdown',e=>{
-  if(dragging||dragPending)return;
+  if(dragging||dragPending||sortMode==='name')return;
   if(e.pointerType==='mouse'&&e.button!==0)return;
   const t=e.target;if(!t||!t.closest)return;
   const el=t.closest('.route');
@@ -773,7 +826,7 @@ document.addEventListener('pointerdown',e=>{
 // Keyboard: focus the handle, then Arrow Up / Arrow Down moves the route.
 document.addEventListener('keydown',e=>{
   const handle=e.target.closest&&e.target.closest('.route .drag');
-  if(!handle||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;
+  if(sortMode==='name'||!handle||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;
   e.preventDefault();
   const el=handle.closest('.route'),sib=e.key==='ArrowUp'?el.previousElementSibling:el.nextElementSibling;
   if(!sib||!sib.classList.contains('route'))return;
