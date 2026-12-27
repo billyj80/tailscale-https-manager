@@ -10,10 +10,11 @@ Mounting `/var/run/docker.sock` gives this manager effectively root-level contro
 
 - Lets you choose which Tailscale container to manage from the web UI (gear button in the header), without editing `docker-compose.yml`.
 - Lists current Tailscale Serve HTTPS listeners.
-- Adds routes using `tailscale serve --bg --https=PORT http://127.0.0.1:HOST_PORT`, or `tailscale funnel ...` for public routes.
+- Adds routes using `tailscale serve --bg --https=PORT http://127.0.0.1:HOST_PORT` (or `https+insecure://` for apps that serve HTTPS), or `tailscale funnel ...` for public routes.
 - Shows which routes are public (Funnel) or tailnet-only, and lets you switch them.
 - Enables/disables routes.
 - Removes routes.
+- Edits a route's name and ports.
 - Adds routes to Docker apps or to any other plain HTTP service on a host port.
 - Sorts routes by name (A–Z) or in your own order.
 - Backs up and imports routes.
@@ -87,7 +88,41 @@ name: tailscale-https-manager
 
 ## Host ports that are not Docker apps
 
-In **Add application**, choose **Host port (not Docker)**, enter a name and the port (for example `80`, `81` or `82`), then pick an HTTPS port. The service must speak plain HTTP and answer on `127.0.0.1` on the server running Tailscale (with host networking).
+In **Add application**, choose **Host port (not Docker)**, enter a name and the port (for example `80`, `81` or `82`), then pick an HTTPS port. The service must speak HTTP, or HTTPS with **App uses HTTPS** ticked, and answer on `127.0.0.1` on the server running Tailscale (with host networking).
+
+## Apps that serve HTTPS
+
+Some apps only offer HTTPS, usually with a self-signed certificate. Tick **App uses HTTPS (self-signed)** in **Add application** and the manager runs:
+
+```bash
+tailscale serve --bg --https=8443 https+insecure://127.0.0.1:3002
+```
+
+`https+insecure` skips certificate checking between Tailscale and the app, so use it only for services on this server.
+
+## Using with a Gluetun VPN
+
+The manager can be used with apps that run behind [Gluetun](https://github.com/qdm12/gluetun) (`network_mode: service:gluetun` or `container:gluetun`).
+
+- Publish the app's port on the **gluetun** service, not on the app.
+- In **Add application**, pick the `gluetun` container and that host port, or use **Host port (not Docker)**.
+- Keep the Tailscale container on host networking. It does not go behind Gluetun.
+
+Example with Chromium, which serves HTTPS on port 3001:
+
+```yaml
+services:
+  gluetun:
+    image: qmcgaw/gluetun
+    # ...your VPN settings...
+    ports:
+      - "3002:3001"
+  chromium:
+    image: lscr.io/linuxserver/chromium:latest
+    network_mode: service:gluetun
+```
+
+Add a route with host port `3002`, tick **App uses HTTPS (self-signed)**, and open the route's link. The app's own internet traffic goes through the VPN, while you reach it over your tailnet.
 
 ## Sorting routes
 
@@ -265,6 +300,11 @@ The manager does not run this command automatically. It detects the live listene
 - **Back up routes** and **Import routes** moved into **Settings**.
 - The raw Tailscale Serve status moved to its own panel, which hides with **Add application**, and now uses three lines per entry.
 - The widened route list shows name and address on one line.
+
+### v5.0
+- **HTTPS backends**: a new **App uses HTTPS (self-signed)** option in **Add application** uses `https+insecure://`. The setting is kept when you disable, enable, expose, back up, import or **Manage** a route.
+- **Edit** button on managed routes to change the name, host port, HTTPS port or backend type.
+- README: added how to use the manager with apps behind a **Gluetun VPN**.
 
 ## Two-factor authentication notes
 

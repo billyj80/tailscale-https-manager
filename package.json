@@ -1,6 +1,6 @@
 {
   "name": "tailscale-https-manager",
-  "version": "4.3",
+  "version": "5.0",
   "private": true,
   "description": "Authenticated web UI for managing Tailscale Serve HTTPS routes",
   "main": "server.js",

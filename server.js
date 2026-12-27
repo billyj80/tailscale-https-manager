@@ -378,7 +378,7 @@ function parseServeStatus(output) {
       entries.push(current);
       continue;
     }
-    const proxy = line.match(/proxy\s+(https?:\/\/\S+)/);
+    const proxy = line.match(/proxy\s+(https?(?:\+insecure)?:\/\/\S+)/);
     if (proxy && current && !current.target) current.target = proxy[1];
   }
   for (const e of entries) if (funnelPortsOn.has(e.httpsPort)) e.funnel = true;
@@ -408,8 +408,16 @@ async function getTailnetDnsName() {
     return "";
   }
 }
+// How Tailscale talks to the app on this server. "https+insecure" accepts a self-signed certificate.
+const BACKEND_SCHEMES = ["http", "https+insecure", "https"];
+const schemeOf = value => BACKEND_SCHEMES.includes(value) ? value : "http";
+const LOCAL_TARGET_RE = /^(http|https|https\+insecure):\/\/(?:127\.0\.0\.1|localhost|\[::1\]):(\d+)\/?$/;
+const localPort = target => Number(String(target || "").match(LOCAL_TARGET_RE)?.[2] || 0);
+const localScheme = target => schemeOf(String(target || "").match(LOCAL_TARGET_RE)?.[1]);
+const PROXY_TARGET_RE = /^https?(?:\+insecure)?:\/\//;
+const routeTarget = r => `${schemeOf(r.backendScheme)}://127.0.0.1:${validatePort(r.targetPort, "Host port")}`;
 function safeRoute(r) {
-  return { name: String(r.name || ""), httpsPort: Number(r.httpsPort), targetPort: Number(r.targetPort), enabled: Boolean(r.enabled), managed: Boolean(r.managed), funnel: Boolean(r.funnel) };
+  return { backendScheme: schemeOf(r.backendScheme), name: String(r.name || ""), httpsPort: Number(r.httpsPort), targetPort: Number(r.targetPort), enabled: Boolean(r.enabled), managed: Boolean(r.managed), funnel: Boolean(r.funnel) };
 }
 
 
@@ -521,8 +529,8 @@ app.get("/api/status", async (_req, res) => {
     } catch {}
     for (const r of routes) {
       if (r.managed || r.targetPort) continue;
-      const m = String(r.liveTarget || "").match(/^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\]):(\d+)/);
-      if (m) r.suggestedName = portNames.get(Number(m[1])) || "";
+      const m = localPort(r.liveTarget);
+      if (m) r.suggestedName = portNames.get(m) || "";
     }
     const usedPorts = new Set([...config.routes.map(r => Number(r.httpsPort)), ...live.listeners.map(l => l.httpsPort)]);
     res.json({ ok: true, container: activeContainer, routes: sortByOrder(routes, config.order), status: live.output, portRange: { min: PORT_MIN, max: PORT_MAX }, funnelPorts: funnelPorts(), funnelEnabled: funnelEnabled(), suggestedPort: findFreePort(usedPorts), storageProblem });
@@ -535,6 +543,7 @@ app.post("/api/routes", async (req, res) => {
     const httpsPort = validatePort(req.body.httpsPort, "HTTPS port");
     const targetPort = validatePort(req.body.targetPort, "Host port");
     const funnel = req.body.funnel === true;
+    const backendScheme = req.body.backendHttps === true ? "https+insecure" : "http";
     if (!name) throw new Error("Application name is required");
     if (httpsPort < PORT_MIN || httpsPort > PORT_MAX) throw new Error(`HTTPS port must be between ${PORT_MIN} and ${PORT_MAX}`);
     const config = readConfig();
@@ -544,16 +553,13 @@ app.post("/api/routes", async (req, res) => {
     if (funnel && !funnelEnabled()) throw new Error(FUNNEL_OFF_MSG);
     if (funnel && (await selfHostPorts()).includes(targetPort)) throw new Error(SELF_FUNNEL_MSG);
     if (funnel && !funnelPorts().includes(httpsPort)) throw new Error(`Tailscale Funnel only works on port ${funnelPorts().join(", ") || "443, 8443 or 10000"} within the allowed range`);
-    await execTailscale([funnel ? "funnel" : "serve", "--bg", `--https=${httpsPort}`, `http://127.0.0.1:${targetPort}`]);
-    config.routes.push({ name, httpsPort, targetPort, enabled: true, managed: true, funnel });
+    await execTailscale([funnel ? "funnel" : "serve", "--bg", `--https=${httpsPort}`, routeTarget({ backendScheme, targetPort })]);
+    config.routes.push({ name, httpsPort, targetPort, backendScheme, enabled: true, managed: true, funnel });
     writeConfig(config);
     res.json({ ok: true });
   } catch (e) { res.status(400).json({ error: e.message }); }
 });
 // ---- Backup and import of routes -----------------------------------------
-const LOCAL_TARGET_RE = /^http:\/\/(?:127\.0\.0\.1|localhost|\[::1\]):(\d+)\/?$/;
-const localPort = target => Number(String(target || "").match(LOCAL_TARGET_RE)?.[1] || 0);
-
 app.get("/api/routes/export", async (_req, res) => {
   try {
     const config = readConfig();
@@ -562,11 +568,11 @@ app.get("/api/routes/export", async (_req, res) => {
     // Skip entries that were never set up here and are not live (the built-in example route).
     const routes = config.routes.map(safeRoute)
       .filter(r => r.managed || listening.has(r.httpsPort))
-      .map(({ name, httpsPort, targetPort, enabled }) => ({ name, httpsPort, targetPort, enabled }));
+      .map(({ name, httpsPort, targetPort, backendScheme, enabled }) => ({ name, httpsPort, targetPort, backendScheme, enabled }));
     // Routes created outside the manager are included when they point at this server.
     for (const l of live.listeners) {
       const targetPort = localPort(l.target);
-      if (targetPort && !routes.some(r => r.httpsPort === l.httpsPort)) routes.push({ name: `Route ${l.httpsPort}`, httpsPort: l.httpsPort, targetPort, enabled: true });
+      if (targetPort && !routes.some(r => r.httpsPort === l.httpsPort)) routes.push({ name: `Route ${l.httpsPort}`, httpsPort: l.httpsPort, targetPort, backendScheme: localScheme(l.target), enabled: true });
     }
     res.json({ app: "tailscale-https-manager", formatVersion: 1, exportedAt: new Date().toISOString(), container: activeContainer, routes, order: Array.isArray(config.order) ? config.order : [] });
   } catch (e) { res.status(500).json({ error: e.message }); }
@@ -590,18 +596,18 @@ app.post("/api/routes/import", async (req, res) => {
         const targetPort = validatePort(item?.targetPort, "Host port");
         if (httpsPort < PORT_MIN || httpsPort > PORT_MAX) throw new Error(`HTTPS port must be between ${PORT_MIN} and ${PORT_MAX}`);
         const name = String(item.name || "").trim().slice(0, 60) || `Route ${httpsPort}`;
-        route = { name, httpsPort, targetPort, enabled: item.enabled !== false, managed: true, funnel: false };
+        route = { name, httpsPort, targetPort, backendScheme: schemeOf(item.backendScheme), enabled: item.enabled !== false, managed: true, funnel: false };
       } catch (e) { failed.push(`${String(item?.name || "Unnamed route").slice(0, 60)}: ${e.message}`); continue; }
       const label = `${route.name} (${route.httpsPort})`;
       const listener = live.listeners.find(l => l.httpsPort === route.httpsPort);
       const saved = config.routes.find(r => Number(r.httpsPort) === route.httpsPort);
       if (saved && (saved.managed !== false || listener)) { skipped.push(`${label}: HTTPS port already saved here`); continue; }
       if (listener && localPort(listener.target) !== route.targetPort) { skipped.push(`${label}: HTTPS port already used by another Tailscale route`); continue; }
-      if (listener) { route.enabled = true; route.funnel = Boolean(listener.funnel); }
+      if (listener) { route.backendScheme = localScheme(listener.target); route.enabled = true; route.funnel = Boolean(listener.funnel); }
       else if (route.enabled) {
         try {
-          await execTailscale(["serve", "--bg", `--https=${route.httpsPort}`, `http://127.0.0.1:${route.targetPort}`]);
-          live.listeners.push({ httpsPort: route.httpsPort, target: `http://127.0.0.1:${route.targetPort}`, funnel: false });
+          await execTailscale(["serve", "--bg", `--https=${route.httpsPort}`, routeTarget(route)]);
+          live.listeners.push({ httpsPort: route.httpsPort, target: routeTarget(route), funnel: false });
         } catch (e) {
           route.enabled = false; // keep it, so it can be enabled later
           failed.push(`${label}: saved as disabled. ${e.message}`);
@@ -640,12 +646,51 @@ app.post("/api/routes/:port/adopt", async (req, res) => {
     const live = await getLive();
     const listener = live.listeners.find(x => x.httpsPort === port);
     if (!listener) throw new Error("That route is not active in Tailscale");
-    const m = String(listener.target || "").match(/^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\]):(\d+)/);
-    if (!m) throw new Error("This route does not point to a port on this server, so it cannot be saved here");
+    const targetPort = localPort(listener.target);
+    if (!targetPort) throw new Error("This route does not point to a port on this server, so it cannot be saved here");
     const config = readConfig();
     config.routes = config.routes.filter(r => !(Number(r.httpsPort) === port && r.managed === false && !r.targetPort));
     if (config.routes.some(r => Number(r.httpsPort) === port)) throw new Error("That route is already managed here");
-    config.routes.push({ name, httpsPort: port, targetPort: validatePort(m[1], "Host port"), enabled: true, managed: true, funnel: Boolean(listener.funnel) });
+    config.routes.push({ name, httpsPort: port, targetPort, backendScheme: localScheme(listener.target), enabled: true, managed: true, funnel: Boolean(listener.funnel) });
+    writeConfig(config);
+    res.json({ ok: true });
+  } catch (e) { res.status(400).json({ error: e.message }); }
+});
+// Changes a managed route's name, ports or backend type.
+app.post("/api/routes/:port/edit", async (req, res) => {
+  try {
+    const oldPort = validatePort(req.params.port, "HTTPS port");
+    const config = readConfig();
+    const route = config.routes.find(r => Number(r.httpsPort) === oldPort);
+    if (!route || route.managed === false) throw new Error("Only routes managed here can be edited");
+    const name = String(req.body.name || "").trim().slice(0, 60);
+    if (!name) throw new Error("Application name is required");
+    const httpsPort = validatePort(req.body.httpsPort, "HTTPS port");
+    const targetPort = validatePort(req.body.targetPort, "Host port");
+    const backendScheme = req.body.backendHttps === true ? (route.backendScheme === "https" ? "https" : "https+insecure") : "http";
+    const moved = httpsPort !== oldPort;
+    const live = await getLive();
+    const listener = live.listeners.find(x => x.httpsPort === oldPort);
+    if (moved) {
+      if (httpsPort < PORT_MIN || httpsPort > PORT_MAX) throw new Error(`HTTPS port must be between ${PORT_MIN} and ${PORT_MAX}`);
+      if (config.routes.some(r => Number(r.httpsPort) === httpsPort)) throw new Error("That HTTPS port is already configured");
+      if (live.listeners.some(r => r.httpsPort === httpsPort)) throw new Error("That HTTPS port is already in use by Tailscale Serve");
+    }
+    const isPublic = Boolean(listener ? listener.funnel : route.funnel);
+    if (isPublic && moved && !funnelPorts().includes(httpsPort)) throw new Error("This route is public. Make it private before moving it to a port that Funnel does not support.");
+    if (isPublic && (await selfHostPorts()).includes(targetPort)) throw new Error(SELF_FUNNEL_MSG);
+    const updated = { ...route, name, httpsPort, targetPort, backendScheme, funnel: isPublic };
+    const changed = moved || targetPort !== Number(route.targetPort) || backendScheme !== schemeOf(route.backendScheme);
+    if (changed && (listener || route.enabled)) {
+      // Start the new listener first, so a failure leaves the old one working.
+      await execTailscale([isPublic && funnelEnabled() ? "funnel" : "serve", "--bg", `--https=${httpsPort}`, routeTarget(updated)]);
+      if (moved && listener) {
+        try { await removeRoute(oldPort); }
+        catch (e) { await removeRoute(httpsPort).catch(() => {}); throw e; }
+      }
+    }
+    Object.assign(route, updated);
+    if (moved && Array.isArray(config.order)) config.order = config.order.map(n => Number(n) === oldPort ? httpsPort : n);
     writeConfig(config);
     res.json({ ok: true });
   } catch (e) { res.status(400).json({ error: e.message }); }
@@ -669,7 +714,7 @@ app.post("/api/routes/:port/enable", async (req, res) => {
     if (!route) throw new Error("Route details are not saved; add it again to manage it here");
     const selfPorts = await selfHostPorts();
     const useFunnel = Boolean(route.funnel) && funnelPorts().includes(port) && !selfPorts.includes(Number(route.targetPort));
-    await execTailscale([useFunnel ? "funnel" : "serve", "--bg", `--https=${port}`, `http://127.0.0.1:${validatePort(route.targetPort, "Host port")}`]);
+    await execTailscale([useFunnel ? "funnel" : "serve", "--bg", `--https=${port}`, routeTarget(route)]);
     route.enabled = true;
     writeConfig(config);
     res.json({ ok: true });
@@ -686,8 +731,8 @@ app.post("/api/routes/:port/funnel", async (req, res) => {
     if (!listener) throw new Error("That route is not active; enable it first");
     const config = readConfig();
     const route = config.routes.find(r => Number(r.httpsPort) === port);
-    const target = route && route.targetPort ? `http://127.0.0.1:${validatePort(route.targetPort, "Host port")}` : listener.target;
-    if (!target || !/^https?:\/\//.test(target)) throw new Error("Could not determine this route's target");
+    const target = route && route.targetPort ? routeTarget(route) : listener.target;
+    if (!target || !PROXY_TARGET_RE.test(target)) throw new Error("Could not determine this route's target");
     if (enable && (await selfHostPorts()).includes(Number(new URL(target).port))) throw new Error(SELF_FUNNEL_MSG);
     if (enable) {
       await execTailscale(["funnel", "--bg", `--https=${port}`, target]);
@@ -749,7 +794,7 @@ app.post("/api/funnel", async (req, res) => {
         try {
           await execTailscale(["funnel", `--https=${l.httpsPort}`, "off"]);
           const after = await getLive();
-          if (!after.listeners.some(x => x.httpsPort === l.httpsPort) && l.target && /^https?:\/\//.test(l.target)) {
+          if (!after.listeners.some(x => x.httpsPort === l.httpsPort) && l.target && PROXY_TARGET_RE.test(l.target)) {
             await execTailscale(["serve", "--bg", `--https=${l.httpsPort}`, l.target]);
           }
           madePrivate.push(l.httpsPort);
