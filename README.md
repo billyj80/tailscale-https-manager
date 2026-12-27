@@ -124,6 +124,15 @@ services:
 
 Add a route with host port `3002`, tick **App uses HTTPS (self-signed)**, and open the route's link. The app's own internet traffic goes through the VPN, while you reach it over your tailnet.
 
+## Editing a route
+
+Click **Edit** on a managed route to change its name, host port, Tailscale HTTPS port or the self-signed HTTPS setting.
+
+- For an active route the new setup is started first. If the HTTPS port changed, the old one is then removed, and you need to update your bookmarks.
+- A disabled route is saved and stays disabled.
+- A public route can only move to a port Funnel supports. Make it private first otherwise.
+- **Unmanaged** routes need **Manage** before they can be edited.
+
 ## Sorting routes
 
 Use the buttons beside **HTTPS routes**. **Name A–Z** sorts by name and turns dragging off. **Custom** shows your dragged order. The choice is remembered in your browser and does not change the saved order.
@@ -204,13 +213,14 @@ The supplied guide describes the current route as:
 docker exec tailscale tailscale serve --bg --https=8443 http://127.0.0.1:10380
 ```
 
-The manager does not run this command automatically. It detects the live listener and displays it as an existing route. It will not overwrite or remove it.
+The manager does not run this command automatically. It detects the live listener and displays it as an **Unmanaged** route. It will not overwrite it, and **Manage** saves it.
 
 ## Troubleshooting
 
 - If the dashboard reports that Tailscale is unavailable, check `docker ps` and confirm the container name.
 - Check the Tailscale CLI manually with `docker exec tailscale tailscale serve status`.
 - If a target app is unreachable, confirm its host port is published and reachable from the ZimaOS host at `127.0.0.1:PORT`.
+- **A route you created by hand is missing:** run `docker exec tailscale tailscale serve status` (use your container's name). The manager only sees routes in that container, not in Tailscale installed directly on the server. Also check the selected container in **Settings**.
 - The route list refreshes every 15 seconds.
 - The per-route **Open** link is built from the Tailscale device DNS name reported by `tailscale status --json`; it opens `https://DEVICE-DNS-NAME:PORT` in a new tab. If Tailscale does not report a DNS name, the link is omitted.
 
@@ -304,6 +314,7 @@ The manager does not run this command automatically. It detects the live listene
 ### v5.0
 - **HTTPS backends**: a new **App uses HTTPS (self-signed)** option in **Add application** uses `https+insecure://`. The setting is kept when you disable, enable, expose, back up, import or **Manage** a route.
 - **Edit** button on managed routes to change the name, host port, HTTPS port or backend type.
+- Fixed a built-in **Vaultwarden** example entry hiding a real route on port 8443. Routes created by hand now show as **Unmanaged** with their actual target.
 - README: added how to use the manager with apps behind a **Gluetun VPN**.
 
 ## Two-factor authentication notes

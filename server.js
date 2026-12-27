@@ -113,9 +113,9 @@ function configFile() {
 }
 function readConfig() {
   const r = readJsonSafe(configFile(), v => v && Array.isArray(v.routes));
-  if (r.value) return r.value;
-  if (activeContainer !== TS_CONTAINER) return { routes: [] };
-  return { routes: [{ name: "Vaultwarden", httpsPort: 8443, targetPort: 10380, enabled: true, managed: false }] };
+  if (!r.value) return { routes: [] };
+  // Older versions saved a built-in "Vaultwarden" example on port 8443, which hid the real route there.
+  return { ...r.value, routes: r.value.routes.filter(x => x.managed !== false) };
 }
 function writeConfig(config) {
   const file = configFile();
